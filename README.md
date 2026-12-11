@@ -13,7 +13,7 @@ Built with [Tauri 2](https://tauri.app), React and TypeScript.
 | FreeCell | Playable. Game numbers 1–32000 match the classic Windows deals. |
 | Spider | Playable, 1, 2 or 4 suits. |
 | Solitaire (Klondike) | Playable, draw 1 or 3. |
-| Hearts | Not started. |
+| Hearts | Playable against three computer players, with Windows rules (passing, no points on the first trick, shooting the moon, game to 100). |
 
 Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a card to the best place (in FreeCell, to a free cell); this can be changed or turned off in Options. Hold the right mouse button on a card to see it in full; in FreeCell and Solitaire, right-clicking the last card of a pile plays it like a double-click. Ctrl+Z undo, F2 new game,
 H hint, Esc back to the game list. Games in progress are saved automatically. The Options screen sets animation speed, sound, theme, table colour and click behaviour.
@@ -36,6 +36,7 @@ npm run tauri build  # Windows installer (MSI and NSIS)
 - `src/shell/` launcher, deck picker, shared top bar
 - `src/cards/` card types, deck-pack format, loader and import (IndexedDB)
 - `src/games/registry.ts` the games the launcher shows
+- `src/games/hearts/` Hearts table, rules engine and computer players in `logic/`
 - `src/games/solitaire/` table layout, drag and drop, and the rules engine in `logic/`
 - `public/decks/` built-in deck packs
 - `scripts/split_svg_cards.py` rebuilds the classic fronts from the svg-cards package

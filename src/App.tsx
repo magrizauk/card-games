@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DeckProvider, useDeck } from './cards/DeckContext';
 import type { GameId } from './games/registry';
+import { HeartsScreen } from './games/hearts/HeartsScreen';
 import { SolitaireScreen } from './games/solitaire/SolitaireScreen';
 import { DecksScreen } from './shell/DecksScreen';
 import { Launcher } from './shell/Launcher';
@@ -16,6 +17,7 @@ function Screens() {
   if (!deck.ready) return null;
   if (screen.name === 'decks') return <DecksScreen onExit={home} />;
   if (screen.name === 'options') return <OptionsScreen onExit={home} />;
+  if (screen.name === 'game' && screen.id === 'hearts') return <HeartsScreen onExit={home} />;
   if (screen.name === 'game' && screen.id !== 'hearts') return <SolitaireScreen key={screen.id} variant={screen.id} onExit={home} />;
   return <Launcher onOpen={(id) => setScreen({ name: 'game', id })} onDecks={() => setScreen({ name: 'decks' })} onOptions={() => setScreen({ name: 'options' })} />;
 }

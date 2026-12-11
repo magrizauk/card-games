@@ -1,0 +1,263 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeck } from '../../cards/DeckContext';
+import { cardName } from '../../cards/types';
+import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
+import { TopBar } from '../../shell/TopBar';
+import screen from '../../shell/Screen.module.css';
+import { choosePassCards, choosePlay } from './logic/ai';
+import {
+  type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, legalPlays, newGame, nextHand,
+  passTarget, playCard, sameCard, type Seat, SEATS, winners,
+} from './logic/hearts';
+import { heartsLayout } from './layout';
+import styles from './Hearts.module.css';
+
+export const PLAYER_NAMES = ['You', 'Ada', 'Ben', 'Cleo'] as const;
+const SAVE = 'card-games.save.hearts';
+const DIR_TEXT = { left: 'to the left', right: 'to the right', across: 'across', hold: '' } as const;
+
+function load(): HeartsState {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE) ?? 'null') as HeartsState | null;
+    if (raw && Array.isArray(raw.hands) && raw.hands.length === 4 && raw.phase !== 'gameOver') return raw;
+  } catch {
+    /* start fresh */
+  }
+  return newGame(1 + Math.floor(Math.random() * 1e6));
+}
+
+export function HeartsScreen({ onExit }: { onExit(): void }) {
+  const deck = useDeck();
+  const { settings } = useSettings();
+  const speed = ANIMATION_SCALE[settings.animation];
+  const moveMs = 320 * speed;
+  const [s, setS] = useState<HeartsState>(load);
+  const [picked, setPicked] = useState<Card[]>([]);
+  const [showScores, setShowScores] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 1000, h: 700 });
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => localStorage.setItem(SAVE, JSON.stringify(s)), [s]);
+
+  // ── The computer players and the table's own pace ──
+  useEffect(() => {
+    if (s.phase === 'passing') {
+      // The computer players choose their cards straight away.
+      if (SEATS.slice(1).some((seat) => s.passing[seat]!.length === 0)) {
+        let x = s;
+        for (const seat of [1, 2, 3] as Seat[]) x = choosePass(x, seat, choosePassCards(x.hands[seat]!));
+        setS(x);
+      }
+      return;
+    }
+    if (s.phase === 'playing' && s.turn !== 0) {
+      const t = window.setTimeout(() => setS((x) => (x === s ? playCard(s, s.turn, choosePlay(s, s.turn)) : x)), Math.max(250, 600 * speed));
+      return () => window.clearTimeout(t);
+    }
+    if (s.phase === 'trickDone') {
+      const t = window.setTimeout(() => setS((x) => (x === s ? collectTrick(s) : x)), Math.max(500, 1000 * speed));
+      return () => window.clearTimeout(t);
+    }
+  }, [s, speed]);
+
+  const legal = useMemo(() => legalPlays(s, 0), [s]);
+  const myTurn = s.phase === 'playing' && s.turn === 0;
+  const passing = s.phase === 'passing';
+  const raised = passing ? picked : s.trickNo === 0 && s.trick.length === 0 ? s.received : [];
+  const L = useMemo(() => heartsLayout(s, size.w, size.h, deck.ratio, raised), [s, size, deck.ratio, raised]);
+
+  // Flip cards that turn face up (a computer player's card leaving its hand).
+  const prev = useRef<Map<string, boolean>>(new Map());
+  const flips = useMemo(() => {
+    const f = new Set<string>();
+    for (const c of L.cards) if (prev.current.get(c.key) === false && c.faceUp) f.add(c.key);
+    return f;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [L]);
+  useEffect(() => {
+    prev.current = new Map(L.cards.map((c) => [c.key, c.faceUp]));
+  }, [L]);
+
+  const clickCard = (card: Card, where: string, seat: Seat) => {
+    if (where !== 'hand' || seat !== 0) return;
+    if (passing) {
+      setPicked((p) => (p.some((x) => sameCard(x, card)) ? p.filter((x) => !sameCard(x, card)) : p.length < 3 ? [...p, card] : p));
+      return;
+    }
+    if (myTurn && legal.some((x) => sameCard(x, card))) setS(playCard(s, 0, card));
+  };
+
+  const pass = () => {
+    if (picked.length !== 3) return;
+    setS(completePass(choosePass(s, 0, picked)));
+    setPicked([]);
+  };
+
+  const newHeartsGame = () => {
+    setPicked([]);
+    setS(newGame(1 + Math.floor(Math.random() * 1e6)));
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onExit();
+      if (e.key === 'F2') newHeartsGame();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const status = (() => {
+    if (passing) return `Choose three cards to pass to ${PLAYER_NAMES[passTarget(0, s.passDir)]} (${DIR_TEXT[s.passDir]}).`;
+    if (s.phase === 'trickDone') return s.trickWinner === 0 ? 'You take the trick.' : `${PLAYER_NAMES[s.trickWinner!]} takes the trick.`;
+    if (myTurn) {
+      if (s.trickNo === 0 && s.trick.length === 0) return 'You have the 2♣. Play it to start.';
+      return s.trick.length === 0 ? 'Your lead.' : 'Your turn.';
+    }
+    if (s.phase === 'playing') return `${PLAYER_NAMES[s.turn]} is thinking…`;
+    return '';
+  })();
+
+  const handPts = handPoints(s.taken).points;
+  const radius = L.cw * 0.07;
+
+  return (
+    <div className={screen.screen}>
+      <TopBar title="Hearts" onBack={onExit}>
+        <button className={screen.button} onClick={newHeartsGame} title="New game (F2)">
+          New game
+        </button>
+        <button className={screen.button} onClick={() => setShowScores(true)}>
+          Scores
+        </button>
+        <span className={screen.stat}>
+          Hand {s.handNo} · {s.passDir === 'hold' ? 'no passing' : `pass ${s.passDir}`}
+        </span>
+      </TopBar>
+
+      <div ref={box} className={`${styles.table} felt`} onContextMenu={(e) => e.preventDefault()} style={{ '--move-ms': `${moveMs}ms` } as React.CSSProperties}>
+        {L.labels.map((a, seat) => (
+          <div
+            key={seat}
+            className={`${styles.label} ${s.phase === 'playing' && s.turn === seat ? styles.active : ''}`}
+            style={{ left: a.x, top: a.y, translate: a.translate }}
+          >
+            <strong>{PLAYER_NAMES[seat]}</strong>
+            <span>{s.scores[seat]}</span>
+            {handPts[seat]! > 0 && <em>+{handPts[seat]}</em>}
+          </div>
+        ))}
+
+        {L.cards.map((p) => {
+          const mine = p.where === 'hand' && p.seat === 0;
+          const playable = mine && myTurn && legal.some((x) => sameCard(x, p.card));
+          const dim = mine && myTurn && !playable;
+          const isNew = mine && s.received.some((r) => sameCard(r, p.card)) && s.trickNo === 0 && s.trick.length === 0;
+          const cls = [styles.card, mine && (passing || playable) ? styles.clickable : '', dim ? styles.dim : '', p.gone ? styles.gone : '', flips.has(p.key) ? styles.flip : '', isNew ? styles.fresh : '']
+            .filter(Boolean)
+            .join(' ');
+          return (
+            <div
+              key={p.key}
+              className={cls}
+              style={{ left: p.x, top: p.y, width: L.cw, height: L.ch, zIndex: p.z, borderRadius: radius }}
+              onClick={() => clickCard(p.card, p.where, p.seat)}
+              aria-label={p.faceUp ? cardName(p.card) : 'Face-down card'}
+            >
+              <img src={p.faceUp ? deck.faceSrc(p.card) : deck.backSrc} alt="" draggable={false} />
+              {flips.has(p.key) && <img className={styles.backside} src={deck.backSrc} alt="" draggable={false} />}
+            </div>
+          );
+        })}
+
+        <div className={styles.status} style={{ top: L.statusY }}>
+          {status}
+          {passing && (
+            <button className={`${screen.button} ${screen.primary}`} disabled={picked.length !== 3} onClick={pass}>
+              Pass {s.passDir === 'across' ? 'across' : s.passDir}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {(s.phase === 'handOver' || s.phase === 'gameOver' || showScores) && (
+        <ScoreSheet s={s} onClose={showScores && s.phase !== 'handOver' && s.phase !== 'gameOver' ? () => setShowScores(false) : undefined} onNext={() => { setShowScores(false); setS(nextHand(s)); }} onNewGame={() => { setShowScores(false); newHeartsGame(); }} onExit={onExit} />
+      )}
+    </div>
+  );
+}
+
+function ScoreSheet({ s, onClose, onNext, onNewGame, onExit }: { s: HeartsState; onClose?(): void; onNext(): void; onNewGame(): void; onExit(): void }) {
+  const over = s.phase === 'gameOver';
+  const last = s.history[s.history.length - 1];
+  const moon = s.phase === 'handOver' || over ? handPoints(s.taken).moon : null;
+  const win = winners(s);
+  return (
+    <div className={screen.overlay} onPointerDown={(e) => onClose && e.target === e.currentTarget && onClose()}>
+      <div className={screen.dialog} style={{ maxWidth: 520 }}>
+        <h2>{over ? (win.includes(0) ? 'You win!' : `${win.map((w) => PLAYER_NAMES[w]).join(' and ')} ${win.length > 1 ? 'win' : 'wins'}`) : onClose ? 'Scores' : `End of hand ${s.handNo}`}</h2>
+        {moon !== null && last && !onClose && <p>{moon === 0 ? 'You shot the moon! Everyone else takes 26.' : `${PLAYER_NAMES[moon]} shot the moon! Everyone else takes 26.`}</p>}
+        <table className={styles.scores}>
+          <thead>
+            <tr>
+              <th>Hand</th>
+              {PLAYER_NAMES.map((n) => (
+                <th key={n}>{n}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {s.history.map((h, i) => (
+              <tr key={i}>
+                <td>{i + 1}</td>
+                {h.map((v, j) => (
+                  <td key={j}>{v}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              {s.scores.map((v, j) => (
+                <td key={j} className={win.includes(j as Seat) && s.history.length ? styles.best : ''}>
+                  {v}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+        <div className={screen.row}>
+          {onClose && (
+            <button className={screen.button} onClick={onClose}>
+              Close
+            </button>
+          )}
+          {!onClose && !over && (
+            <button className={`${screen.button} ${screen.primary}`} onClick={onNext} autoFocus>
+              Next hand
+            </button>
+          )}
+          {over && (
+            <>
+              <button className={screen.button} onClick={onExit}>
+                Back to games
+              </button>
+              <button className={`${screen.button} ${screen.primary}`} onClick={onNewGame} autoFocus>
+                New game
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
