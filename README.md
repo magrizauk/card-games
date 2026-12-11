@@ -47,3 +47,4 @@ The app is GPL-3.0-or-later (see `LICENSE`). It includes:
 
 - Solitaire rules engine adapted from [ZoliQua/Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game), MIT (`LICENSES/Solitaire-Game-MIT.txt`).
 - Classic card fronts from [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot and Huub de Beer, LGPL-2.1 (`LICENSES/SVG-cards-LGPL-2.1.txt`).
+- Card sounds from [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney, CC0 (`public/sounds/LICENSE-Kenney-Casino-Audio.txt`). Trimmed for snappier timing; which recording plays for what is set in `public/sounds/sounds.json`.

@@ -1,3 +1,4 @@
+import { configureSound, preloadSounds } from '../sound/sound';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 /** Everything on the Options screen. Saved in localStorage; add new options with a default here. */
@@ -50,6 +51,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     root.dataset.theme = settings.theme;
     root.dataset.table = settings.table;
   }, [settings]);
+
+  useEffect(() => configureSound(settings.sound, settings.volume), [settings.sound, settings.volume]);
+  // Browsers only allow sound after the first click or key press.
+  useEffect(() => {
+    const unlock = () => void preloadSounds();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   const update = useCallback((s: Partial<Settings>) => set((prev) => ({ ...prev, ...s })), []);
   const reset = useCallback(() => set(DEFAULT_SETTINGS), []);

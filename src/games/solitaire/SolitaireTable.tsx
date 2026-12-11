@@ -4,6 +4,7 @@ import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { cardName } from '../../cards/types';
 import { bestMoveFrom, type Game, movableCount, playMove, sameLoc } from './logic/game';
 import type { Loc, Move } from './logic/types';
+import { cancelSounds, playSound, type SoundName } from '../../sound/sound';
 import { layout, type Layout, type Placed, type Slot } from './layout';
 
 /** Normal-speed timings; Options scales them (see ANIMATION_SCALE). */
@@ -66,13 +67,26 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     let dealt = 0;
     let home = 0;
     let other = false;
+    let drawn = 0;
+    let reset = 0;
+    let revealed = 0;
+    let fresh = 0;
     const order = [...L.cards].sort((a, b) => a.index - b.index || a.loc.index - b.loc.index);
     for (const c of order) {
       const was = before.get(c.key);
-      if (!was) continue;
+      if (!was) {
+        fresh++;
+        continue;
+      }
+      if (was.card.rank !== c.card.rank || was.card.suit !== c.card.suit) fresh++; // a new deal
       if (!was.card.up && c.card.up) flip.add(c.key);
-      if (sameLoc(was.loc, c.loc)) continue;
+      if (sameLoc(was.loc, c.loc)) {
+        if (!was.card.up && c.card.up) revealed++;
+        continue;
+      }
       moved.add(c.key);
+      if (isStock(was.loc) && c.loc.pile === 'waste') drawn++;
+      if (isStock(c.loc) && !isStock(was.loc)) reset++;
       if (isStock(was.loc) && c.loc.pile === 'tableau') delay.set(c.key, DEAL_STAGGER * dealt++);
       else if (c.loc.pile === 'foundation' && was.loc.pile !== 'foundation') delay.set(c.key, home++);
       else other = true;
@@ -85,7 +99,19 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     // How long until every card has landed.
     let total = moved.size || flip.size ? MOVE_MS * (flip.size ? FLIP_TRAVEL : 1) : 0;
     for (const v of delay.values()) total = Math.max(total, v + MOVE_MS * FLIP_TRAVEL);
-    return { delay, flip, moved, total };
+    // The sounds that go with it: [sound, when in ms].
+    const sounds: [SoundName, number][] = [];
+    const homeKeys = [...delay.keys()].filter((k) => !isStock(before.get(k)!.loc));
+    const plain = moved.size - dealt - drawn - reset - homeKeys.length;
+    if (plain >= 20 || (prevL.current && fresh >= 20)) sounds.push(['shuffle', 0]); // a new game
+    else {
+      if (plain > 0) sounds.push(['place', MOVE_MS * 0.75]);
+      if (drawn) sounds.push(['draw', 0]);
+      if (reset) sounds.push(['reset', 0]);
+      if (revealed) sounds.push(['flip', plain > 0 ? MOVE_MS * 0.8 : 0]);
+      for (const k of delay.keys()) sounds.push([homeKeys.includes(k) ? 'home' : 'deal', delay.get(k)!]);
+    }
+    return { delay, flip, moved, total, sounds };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
   useEffect(() => {
@@ -99,12 +125,14 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     setInstant(false);
     animUntil.current = performance.now() + anim.total;
     onAnimating?.(anim.total);
+    for (const [name, at] of anim.sounds) playSound(name, at);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anim]);
   const skipAnimations = (e: React.PointerEvent) => {
     if (anim.total < 600 || performance.now() >= animUntil.current) return false;
     e.stopPropagation();
     animUntil.current = 0;
+    cancelSounds();
     setInstant(true);
     onAnimating?.(0);
     return true;
@@ -199,10 +227,13 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     if (!drag) return;
     const dx = e.clientX - drag.px;
     const dy = e.clientY - drag.py;
-    setDrag({ ...drag, dx, dy, moved: drag.moved || Math.hypot(dx, dy) > 5 });
+    const moved = drag.moved || Math.hypot(dx, dy) > 5;
+    if (moved && !drag.moved) playSound('pick');
+    setDrag({ ...drag, dx, dy, moved });
   };
 
   const flash = (key: string) => {
+    playSound('invalid');
     setShake(key);
     window.setTimeout(() => setShake(null), 350);
   };

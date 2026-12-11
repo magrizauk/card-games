@@ -1,0 +1,64 @@
+{
+  "pick": [
+    "cards-pack-take-out-1.ogg"
+  ],
+  "place": [
+    "card-place-1.ogg",
+    "card-place-2.ogg",
+    "card-place-3.ogg",
+    "card-place-4.ogg"
+  ],
+  "draw": [
+    "card-slide-5.ogg",
+    "card-slide-6.ogg",
+    "card-slide-7.ogg",
+    "card-slide-8.ogg"
+  ],
+  "flip": [
+    "card-shove-1.ogg",
+    "card-shove-2.ogg"
+  ],
+  "deal": [
+    "card-slide-1.ogg",
+    "card-slide-2.ogg",
+    "card-slide-3.ogg",
+    "card-slide-4.ogg"
+  ],
+  "shuffle": [
+    "card-shuffle.ogg"
+  ],
+  "home": [
+    "card-shove-3.ogg",
+    "card-shove-4.ogg"
+  ],
+  "reset": [
+    "card-fan-1.ogg"
+  ],
+  "invalid": [
+    "chips-collide-1.ogg",
+    "chips-collide-2.ogg"
+  ],
+  "stuck": [
+    "cards-pack-open-1.ogg"
+  ],
+  "win": [
+    "card-fan-2.ogg"
+  ],
+  "trick": [
+    "card-fan-1.ogg"
+  ],
+  "queen": [
+    "chips-stack-1.ogg"
+  ],
+  "moon": [
+    "chips-handle-5.ogg"
+  ],
+  "gain": {
+    "pick": 0.5,
+    "deal": 0.7,
+    "invalid": 0.4,
+    "stuck": 0.6,
+    "home": 0.8,
+    "trick": 0.7
+  }
+}

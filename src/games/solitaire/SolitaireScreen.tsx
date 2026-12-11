@@ -8,6 +8,7 @@ import type { Loc, Variant } from './logic/types';
 import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
 import { TopBar } from '../../shell/TopBar';
+import { playSound } from '../../sound/sound';
 import { HowToPlay } from '../../shell/HowToPlay';
 import { recordSolitaire } from '../../settings/stats';
 import { StatsPanel } from '../../shell/StatsPanel';
@@ -78,9 +79,17 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
     setAnimTick((t) => t + 1);
   }, []);
   const [showWin, setShowWin] = useState(false);
+  const winShown = useRef(false);
   useEffect(() => {
-    if (!won) return setShowWin(false);
-    const t = window.setTimeout(() => setShowWin(true), animMs.current + 250);
+    if (!won) {
+      winShown.current = false;
+      return setShowWin(false);
+    }
+    const t = window.setTimeout(() => {
+      if (!winShown.current) playSound('win');
+      winShown.current = true;
+      setShowWin(true);
+    }, animMs.current + 250);
     return () => window.clearTimeout(t);
   }, [won, animTick]);
   // Checked just after each move (off the animation's first frame): can any move still make progress?
@@ -90,7 +99,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   useEffect(() => {
     const w = new Worker(new URL('./logic/stuck.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<{ id: number; stuck: boolean }>) => {
-      if (e.data.id === asked.current) setStuck(e.data.stuck);
+      if (e.data.id !== asked.current) return;
+      setStuck(e.data.stuck);
+      if (e.data.stuck) playSound('stuck');
     };
     worker.current = w;
     return () => w.terminate();

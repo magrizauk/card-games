@@ -3,6 +3,7 @@ import { useDeck } from '../../cards/DeckContext';
 import { cardName } from '../../cards/types';
 import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { TopBar } from '../../shell/TopBar';
+import { playSound } from '../../sound/sound';
 import { HowToPlay } from '../../shell/HowToPlay';
 import screen from '../../shell/Screen.module.css';
 import { choosePassCards, choosePlay } from './logic/ai';
@@ -69,6 +70,27 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
     if (s.phase === 'gameOver') recordHeartsGame(winners(s).includes(0), s.scores[0]!);
   }, [s]);
 
+  // ── Sounds, from what changed since the last position ──
+  const before = useRef(s);
+  useEffect(() => {
+    const was = before.current;
+    before.current = s;
+    if (was === s) return;
+    if (was.seed !== s.seed || was.handNo !== s.handNo) return playSound('shuffle');
+    if (was.phase === 'passing' && s.phase === 'playing') return playSound('deal');
+    if (s.trick.length > was.trick.length) {
+      const last = s.trick[s.trick.length - 1]!.card;
+      playSound('place', moveMs * 0.7);
+      if (last.rank === 'Q' && last.suit === 'S') playSound('queen', moveMs + 80);
+    } else if (was.phase === 'trickDone' && s.phase !== 'trickDone') playSound('trick', moveMs * 0.3);
+  }, [s, moveMs]);
+  useEffect(() => {
+    if (!sheetReady) return;
+    if (s.phase === 'gameOver' && winners(s).includes(0)) playSound('win');
+    else if (handPoints(s.taken).moon !== null) playSound('moon');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetReady]);
+
   // ── The computer players and the table's own pace ──
   useEffect(() => {
     if (s.phase === 'passing') {
@@ -111,10 +133,13 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const clickCard = (card: Card, where: string, seat: Seat) => {
     if (where !== 'hand' || seat !== 0) return;
     if (passing) {
+      playSound('pick');
       setPicked((p) => (p.some((x) => sameCard(x, card)) ? p.filter((x) => !sameCard(x, card)) : p.length < 3 ? [...p, card] : p));
       return;
     }
-    if (myTurn && legal.some((x) => sameCard(x, card))) setS(playCard(s, 0, card));
+    if (!myTurn) return;
+    if (legal.some((x) => sameCard(x, card))) setS(playCard(s, 0, card));
+    else playSound('invalid');
   };
 
   const pass = () => {
