@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { autoplayHand, choosePassCards, choosePlay } from './ai';
 import {
   type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, legalPlays, newGame, nextHand,
-  passTarget, playCard, points, type Seat, SEATS, sortHand,
+  passTarget, playCard, points, type Seat, SEATS, sortHand, whyIllegal,
 } from './hearts';
 
 const c = (code: string): Card => ({ rank: code.slice(0, -1) as Card['rank'], suit: code.slice(-1) as Card['suit'] });
@@ -64,6 +64,15 @@ describe('Hearts rules', () => {
     for (const seat of [1, 2, 3, 0] as Seat[]) s = playCard(s, seat, s.hands[seat]![0]!);
     expect(s.trickWinner).toBe(3);
     expect(sortHand([c('JD'), c('AD'), c('4D')]).map((x) => x.rank)).toEqual(['4', 'J', 'A']);
+  });
+
+  it('explains why a card cannot be played', () => {
+    const base = passAll(newGame(5));
+    const s: HeartsState = { ...base, phase: 'playing', trickNo: 2, leader: 1, turn: 0, heartsBroken: false, trick: [{ seat: 1, card: c('5C') }], hands: [[c('2D'), c('9C')], [], [], []] };
+    expect(whyIllegal(s, 0, c('9C'))).toBeNull();
+    expect(whyIllegal(s, 0, c('2D'))).toMatch(/follow suit: play clubs/);
+    const lead: HeartsState = { ...s, trick: [], leader: 0, hands: [[c('2H'), c('9C')], [], [], []] };
+    expect(whyIllegal(lead, 0, c('2H'))).toMatch(/broken/);
   });
 
   it('scores shooting the moon as 26 to everyone else', () => {

@@ -8,8 +8,8 @@ import { HowToPlay } from '../../shell/HowToPlay';
 import screen from '../../shell/Screen.module.css';
 import { choosePassCards, choosePlay } from './logic/ai';
 import {
-  type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, legalPlays, newGame, nextHand,
-  passTarget, playCard, sameCard, type Seat, SEATS, winners,
+  type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, newGame, nextHand,
+  passTarget, playCard, sameCard, type Seat, SEATS, whyIllegal, winners, cardKey,
 } from './logic/hearts';
 import { heartsLayout } from './layout';
 import { recordHeartsGame, recordHeartsHand } from '../../settings/stats';
@@ -40,6 +40,10 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const [showScores, setShowScores] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [refused, setRefused] = useState<{ key: string; why: string; n: number } | null>(null);
+  const refusedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => setRefused(null), [s]);
+  useEffect(() => () => window.clearTimeout(refusedTimer.current), []);
   // The end-of-hand sheet waits for the last trick to reach its winner.
   const [sheetReady, setSheetReady] = useState(false);
   useEffect(() => {
@@ -112,7 +116,6 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
     }
   }, [s, speed]);
 
-  const legal = useMemo(() => legalPlays(s, 0), [s]);
   const myTurn = s.phase === 'playing' && s.turn === 0;
   const passing = s.phase === 'passing';
   const raised = passing ? picked : s.trickNo === 0 && s.trick.length === 0 ? s.received : [];
@@ -138,8 +141,13 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
       return;
     }
     if (!myTurn) return;
-    if (legal.some((x) => sameCard(x, card))) setS(playCard(s, 0, card));
-    else playSound('invalid');
+    const why = whyIllegal(s, 0, card);
+    if (!why) return setS(playCard(s, 0, card));
+    // Not allowed: the card shakes and the reason shows for a moment.
+    playSound('invalid');
+    window.clearTimeout(refusedTimer.current);
+    setRefused({ key: cardKey(card), why, n: (refused?.n ?? 0) + 1 });
+    refusedTimer.current = window.setTimeout(() => setRefused(null), 2200);
   };
 
   const pass = () => {
@@ -222,10 +230,9 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
 
         {L.cards.map((p) => {
           const mine = p.where === 'hand' && p.seat === 0;
-          const playable = mine && myTurn && legal.some((x) => sameCard(x, p.card));
-          const dim = mine && myTurn && !playable;
+          const shaking = mine && refused?.key === cardKey(p.card);
           const isNew = mine && s.received.some((r) => sameCard(r, p.card)) && s.trickNo === 0 && s.trick.length === 0;
-          const cls = [styles.card, mine && (passing || playable) ? styles.clickable : '', dim ? styles.dim : '', p.gone ? styles.gone : '', flips.has(p.key) ? styles.flip : '', isNew ? styles.fresh : '']
+          const cls = [styles.card, mine && (passing || myTurn) ? styles.clickable : '', shaking ? (refused!.n % 2 ? styles.shakeA : styles.shakeB) : '', p.gone ? styles.gone : '', flips.has(p.key) ? styles.flip : '', isNew ? styles.fresh : '']
             .filter(Boolean)
             .join(' ');
           return (
@@ -243,7 +250,7 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
         })}
 
         <div className={styles.status} style={{ top: L.statusY }}>
-          {status}
+          {refused ? <span className={styles.refused}>{refused.why}</span> : status}
           {passing && (
             <button className={`${screen.button} ${screen.primary}`} disabled={picked.length !== 3} onClick={pass}>
               Pass {s.passDir === 'across' ? 'across' : s.passDir}

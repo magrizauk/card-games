@@ -11,7 +11,11 @@
 
 .clickable { cursor: pointer; }
 .clickable:hover { translate: 0 -6px; }
-.dim img { filter: brightness(0.72) saturate(0.6); }
+.shakeA { animation: shake-a 320ms ease; }
+.shakeB { animation: shake-b 320ms ease; }
+@keyframes shake-a { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } 100% { translate: 0 0; } }
+@keyframes shake-b { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } 100% { translate: 0 0; } }
+.refused { color: #ffd7d2; }
 .gone { opacity: 0; scale: 0.6; pointer-events: none; transition-delay: 0ms, 0ms, calc(var(--move-ms) * 0.5), 0ms, 0ms; }
 .fresh { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 6px 14px rgb(0 0 0 / 0.3); }
 
@@ -47,6 +51,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
-  .flip, .flip .backside { animation: none; }
+  .flip, .flip .backside, .shakeA, .shakeB { animation: none; }
   .flip .backside { opacity: 0; }
 }

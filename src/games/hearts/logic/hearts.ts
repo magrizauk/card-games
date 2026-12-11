@@ -156,6 +156,19 @@ export function legalPlays(s: HeartsState, seat: Seat): Card[] {
   return hand;
 }
 
+const SUIT_NAMES = { C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' } as const;
+
+/** Why a card can't be played right now, for the player's message. Null when it can. */
+export function whyIllegal(s: HeartsState, seat: Seat, card: Card): string | null {
+  if (legalPlays(s, seat).some((c) => sameCard(c, card))) return null;
+  if (s.phase !== 'playing' || s.turn !== seat) return 'Wait for your turn.';
+  if (s.trickNo === 0 && s.trick.length === 0) return 'The 2♣ must lead the first trick.';
+  if (s.trick.length === 0) return "Hearts can't be led until they've been broken.";
+  const led = s.trick[0]!.card.suit;
+  if (card.suit !== led) return `You must follow suit: play ${SUIT_NAMES[led]}.`;
+  return 'No hearts or Q♠ on the first trick.';
+}
+
 export function trickWinner(trick: Play[]): Seat {
   const led = trick[0]!.card.suit;
   return trick.filter((p) => p.card.suit === led).reduce((best, p) => (rankValue(p.card) > rankValue(best.card) ? p : best)).seat;
