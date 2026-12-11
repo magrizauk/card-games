@@ -1,6 +1,8 @@
 {
   "pick": [
-    "card-place-2.ogg"
+    "card-place-1.ogg",
+    "card-place-2.ogg",
+    "card-place-4.ogg"
   ],
   "place": [
     "card-place-1.ogg",
@@ -55,7 +57,6 @@
     "chips-handle-5.ogg"
   ],
   "gain": {
-    "pick": 0.45,
     "deal": 0.7,
     "invalid": 0.4,
     "stuck": 0.6,
