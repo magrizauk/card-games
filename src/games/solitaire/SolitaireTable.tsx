@@ -23,6 +23,8 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const [size, setSize] = useState({ w: 900, h: 600 });
   const [drag, setDrag] = useState<Drag | null>(null);
   const [shake, setShake] = useState<string | null>(null);
+  /** Right mouse button held on a card: it lifts to the front and the cards covering it fade. */
+  const [peek, setPeek] = useState<{ loc: Loc; index: number } | null>(null);
   /** Cards picked up by a click, waiting for a second click on where they should go. */
   const [selected, setSelected] = useState<{ from: Loc; index: number; count: number } | null>(null);
 
@@ -98,6 +100,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   };
 
   const onPointerDown = (e: React.PointerEvent, p: Placed) => {
+    if (e.button === 2) {
+      if (p.card.up && !isStock(p.loc)) setPeek({ loc: p.loc, index: p.index });
+      return;
+    }
     if (e.button !== 0) return;
     if (isStock(p.loc)) {
       setSelected(null);
@@ -128,6 +134,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   };
 
   const onPointerUp = () => {
+    setPeek(null);
     if (!drag) return;
     const d = drag;
     setDrag(null);
@@ -164,19 +171,27 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   };
 
   useEffect(() => {
-    if (!drag) return;
-    const cancel = () => setDrag(null);
+    if (!drag && !peek) return;
+    const cancel = () => {
+      setDrag(null);
+      setPeek(null);
+    };
     window.addEventListener('blur', cancel);
     return () => window.removeEventListener('blur', cancel);
-  }, [drag]);
+  }, [drag, peek]);
 
   const inDrag = (p: Placed) => !!drag && sameLoc(p.loc, drag.from) && p.index >= drag.index;
+  const peekState = (p: Placed): 'peek' | 'cover' | null =>
+    !peek || !sameLoc(p.loc, peek.loc) || p.index < peek.index ? null : p.index === peek.index ? 'peek' : 'cover';
   const inSelected = (p: Placed) => !!selected && sameLoc(p.loc, selected.from) && p.index >= selected.index;
   const inHint = (p: Placed) => !!hint && sameLoc(p.loc, hint.from) && p.index >= pileLen(p.loc) - hint.count;
   const radius = L.cw * 0.07;
 
   return (
-    <div ref={box} className={`${styles.table} felt`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
+    <div ref={box} className={`${styles.table} felt`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
+      onPointerLeave={() => setPeek(null)}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       {L.slots.map((s) => (
         <div
           key={`${s.loc.pile}${s.loc.index}`}
@@ -189,7 +204,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       ))}
       {L.cards.map((p) => {
         const dragging = inDrag(p);
-        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
           .join(' ');
         return (
@@ -201,7 +216,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
               top: p.y,
               width: L.cw,
               height: L.ch,
-              zIndex: dragging ? 1000 + p.z : p.z,
+              zIndex: dragging ? 1000 + p.z : peekState(p) === 'peek' ? 3000 : p.z,
               borderRadius: radius,
               transform: dragging ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined,
             }}

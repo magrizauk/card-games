@@ -23,7 +23,7 @@
   overflow: hidden;
   background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 2px 6px rgb(0 0 0 / 0.12);
-  transition: left 180ms ease, top 180ms ease, box-shadow 120ms ease;
+  transition: left 180ms ease, top 180ms ease, box-shadow 120ms ease, opacity 160ms ease, transform 160ms ease;
   cursor: grab;
 }
 
@@ -48,6 +48,18 @@
   box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgb(0 0 0 / 0.3);
 }
 .selected img { filter: brightness(0.88) saturate(1.1); }
+
+.peek {
+  transform: translateY(-6%) scale(1.08);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.45);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.cover {
+  opacity: 0.18;
+  transform: translateY(12%);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
 
 .hintSlot {
   border-color: var(--accent);
