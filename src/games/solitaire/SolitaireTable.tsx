@@ -3,7 +3,11 @@ import { useDeck } from '../../cards/DeckContext';
 import { cardName } from '../../cards/types';
 import { bestMoveFrom, type Game, movableCount, playMove, sameLoc } from './logic/game';
 import type { Loc, Move } from './logic/types';
-import { layout, type Placed, type Slot } from './layout';
+import { layout, type Layout, type Placed, type Slot } from './layout';
+
+/** Keep in step with --move-ms in SolitaireTable.module.css. */
+const MOVE_MS = 280;
+const DEAL_STAGGER = 70;
 import styles from './SolitaireTable.module.css';
 
 type Drag = { from: Loc; index: number; count: number; px: number; py: number; dx: number; dy: number; moved: boolean };
@@ -40,6 +44,38 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   }, []);
 
   const L = useMemo(() => layout(game.state, size.w, size.h, deck.ratio), [game.state, size, deck.ratio]);
+
+  // ── Animation: compare with the previous position to stagger deals and flip cards over ──
+  const prevL = useRef<Layout | null>(null);
+  const busyUntil = useRef(0);
+  const anim = useMemo(() => {
+    const before = new Map((prevL.current?.cards ?? []).map((c) => [c.key, c]));
+    const delay = new Map<string, number>();
+    const flip = new Set<string>();
+    let dealt = 0;
+    let home = 0;
+    let other = false;
+    const order = [...L.cards].sort((a, b) => a.index - b.index || a.loc.index - b.loc.index);
+    for (const c of order) {
+      const was = before.get(c.key);
+      if (!was) continue;
+      if (!was.card.up && c.card.up) flip.add(c.key);
+      if (sameLoc(was.loc, c.loc)) continue;
+      if (isStock(was.loc) && c.loc.pile === 'tableau') delay.set(c.key, DEAL_STAGGER * dealt++);
+      else if (c.loc.pile === 'foundation' && was.loc.pile !== 'foundation') delay.set(c.key, home++);
+      else other = true;
+    }
+    // Cards going home one after another; after the player's own move when that went elsewhere.
+    const step = game.state.variant === 'spider' ? 35 : 110;
+    for (const [k, v] of delay) if (!isStock(before.get(k)!.loc)) delay.set(k, (other ? MOVE_MS * 0.6 : 0) + v * step);
+    // A deal cannot be repeated until its cards have landed (stops accidental double deals).
+    if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS;
+    return { delay, flip };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [L]);
+  useEffect(() => {
+    prevL.current = L;
+  }, [L]);
 
   const pileLen = (loc: Loc) => L.cards.filter((c) => sameLoc(c.loc, loc)).length;
 
@@ -107,6 +143,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     if (e.button !== 0) return;
     if (isStock(p.loc)) {
       setSelected(null);
+      if (performance.now() < busyUntil.current) return;
       if (!tryMove({ kind: 'stock' })) flash('stock');
       return;
     }
@@ -208,7 +245,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       ))}
       {L.cards.map((p) => {
         const dragging = inDrag(p);
-        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', anim.flip.has(p.key) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
           .join(' ');
         return (
@@ -217,6 +254,8 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
             className={cls}
             style={{
               left: p.x,
+              transitionDelay: anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
+              animationDelay: anim.flip.has(p.key) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)! + MOVE_MS * 0.4}ms` : undefined,
               top: p.y,
               width: L.cw,
               height: L.ch,

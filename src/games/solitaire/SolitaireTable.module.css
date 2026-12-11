@@ -23,7 +23,9 @@
   overflow: hidden;
   background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 2px 6px rgb(0 0 0 / 0.12);
-  transition: left 180ms ease, top 180ms ease, box-shadow 120ms ease, opacity 160ms ease, transform 160ms ease;
+  --move-ms: 280ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition: left var(--move-ms) var(--ease), top var(--move-ms) var(--ease), box-shadow 160ms ease, opacity 180ms ease, transform 200ms var(--ease);
   cursor: grab;
 }
 
@@ -62,6 +64,15 @@
   transition: opacity 160ms ease, transform 160ms ease;
 }
 
+.flip img {
+  animation: flip 260ms var(--ease) both;
+}
+
+@keyframes flip {
+  from { transform: perspective(600px) rotateY(90deg); }
+  to { transform: perspective(600px) rotateY(0); }
+}
+
 .hintSlot {
   border-color: var(--accent);
   border-style: solid;
@@ -79,5 +90,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
+  .flip img { animation: none; }
   .shake { animation: none; }
 }
