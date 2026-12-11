@@ -15,7 +15,7 @@ Built with [Tauri 2](https://tauri.app), React and TypeScript.
 | Solitaire (Klondike) | Playable, draw 1 or 3. |
 | Hearts | Not started. |
 
-Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a FreeCell card to a free cell (other games: to the best place). Hold the right mouse button on a card to see it in full. Ctrl+Z undo, F2 new game,
+Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a card to the best place (in FreeCell, to a free cell); this can be changed or turned off in Options. Hold the right mouse button on a card to see it in full. Ctrl+Z undo, F2 new game,
 H hint, Esc back to the game list. Games in progress are saved automatically. The Options screen sets animation speed, sound, theme, table colour and click behaviour.
 
 ## Develop

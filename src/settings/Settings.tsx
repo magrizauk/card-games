@@ -8,7 +8,8 @@ export type Settings = {
   theme: 'system' | 'light' | 'dark';
   table: 'green' | 'blue' | 'red' | 'charcoal';
   clickToMove: 'select' | 'auto';
-  doubleClickToCell: boolean;
+  /** classic: FreeCell sends the card to a free cell, the other games to the best place. */
+  doubleClick: 'off' | 'best' | 'classic';
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,7 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   table: 'green',
   clickToMove: 'select',
-  doubleClickToCell: true,
+  doubleClick: 'classic',
 };
 
 /** How much longer (or shorter) animations take than the normal speed. 0 turns them off. */
@@ -28,7 +29,9 @@ const KEY = 'card-games.settings';
 
 function read(): Settings {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings> & { doubleClickToCell?: boolean };
+    if (raw.doubleClick === undefined && raw.doubleClickToCell === false) raw.doubleClick = 'best';
+    delete raw.doubleClickToCell;
     return { ...DEFAULT_SETTINGS, ...raw };
   } catch {
     return DEFAULT_SETTINGS;

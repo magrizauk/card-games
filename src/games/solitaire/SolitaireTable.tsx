@@ -194,13 +194,13 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     if (t) moveTo(d.from, d.count, t.loc);
   };
 
-  /** Double-click: FreeCell sends the card to a free cell as Windows did; the others send it to the best place. */
+  /** Double-click (Options): to the best place, or Windows style where FreeCell sends the card to a free cell. */
   const onDoubleClick = (p: Placed) => {
     setSelected(null);
     const count = pileLen(p.loc) - p.index;
     if (!p.card.up || isStock(p.loc) || count > movableCount(game.state, p.loc)) return;
-    if (settings.clickToMove === 'auto') return; // each click already moved the card
-    if (settings.doubleClickToCell && game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
+    if (settings.doubleClick === 'off' || settings.clickToMove === 'auto') return; // with auto, each click already moved it
+    if (settings.doubleClick === 'classic' && game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
       const free = game.state.cells.findIndex((c) => c === null);
       if (free >= 0 && tryMove({ kind: 'move', from: p.loc, to: { pile: 'cell', index: free }, count: 1 })) return;
     }
