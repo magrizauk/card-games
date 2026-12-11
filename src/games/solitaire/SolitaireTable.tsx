@@ -191,6 +191,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     <div ref={box} className={`${styles.table} felt`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
       onPointerLeave={() => setPeek(null)}
       onContextMenu={(e) => e.preventDefault()}
+      onPointerDown={(e) => {
+        // A click on the bare table cancels a selection.
+        if (e.target === e.currentTarget) setSelected(null);
+      }}
     >
       {L.slots.map((s) => (
         <div

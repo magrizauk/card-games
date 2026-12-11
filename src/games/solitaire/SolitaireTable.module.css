@@ -44,10 +44,11 @@
   box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgb(0 0 0 / 0.3);
 }
 
+/* Selected by a click: the cards lift gently off the table. */
 .selected {
-  box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgb(0 0 0 / 0.3);
+  transform: translateY(-5px) scale(1.035);
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.32), 0 2px 4px rgb(0 0 0 / 0.18);
 }
-.selected img { filter: brightness(0.88) saturate(1.1); }
 
 .peek {
   transform: translateY(-6%) scale(1.08);
