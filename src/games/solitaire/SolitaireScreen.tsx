@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { autoComplete, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
 import { canAutoComplete, isWon } from './logic/moves';
 import { History } from './logic/history';
+import { isStuck } from './logic/stuck';
 import type { Loc, Variant } from './logic/types';
 import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
@@ -57,6 +58,13 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   const [hint, setHint] = useState<{ from: Loc; count: number; to?: Loc } | null>(null);
   const [askDeal, setAskDeal] = useState(false);
   const won = isWon(game.state);
+  // Checked just after each move (off the animation's first frame): can any move still make progress?
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    setStuck(false);
+    const t = window.setTimeout(() => setStuck(isStuck(game.state)), 120);
+    return () => window.clearTimeout(t);
+  }, [game.state]);
 
   useEffect(() => {
     if (won) localStorage.removeItem(SAVE(variant));
@@ -152,6 +160,26 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
               </button>
               <button className={styles.button} onClick={onExit}>
                 Back to games
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {stuck && !won && (
+        <div className={styles.overlay}>
+          <div className={styles.dialog}>
+            <h2>No more moves</h2>
+            <p>There are no moves left that can get another card home. Undo to try a different route, play this deal again, or start a new game.</p>
+            <div className={styles.row}>
+              <button className={styles.button} onClick={undo} disabled={!History.canUndo(game.history)}>
+                Undo
+              </button>
+              <button className={styles.button} onClick={() => start(game.mode, seed)}>
+                Restart this deal
+              </button>
+              <button className={`${styles.button} ${styles.primary}`} onClick={() => start(game.mode)}>
+                New game
               </button>
             </div>
           </div>
