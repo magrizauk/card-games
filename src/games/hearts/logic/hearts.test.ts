@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { autoplayHand, choosePassCards, choosePlay } from './ai';
 import {
   type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, legalPlays, newGame, nextHand,
-  passTarget, playCard, points, type Seat, SEATS,
+  passTarget, playCard, points, type Seat, SEATS, sortHand,
 } from './hearts';
 
 const c = (code: string): Card => ({ rank: code.slice(0, -1) as Card['rank'], suit: code.slice(-1) as Card['suit'] });
@@ -56,6 +56,14 @@ describe('Hearts rules', () => {
     s = collectTrick(s);
     expect(s.taken[2]).toHaveLength(4);
     expect(s.heartsBroken).toBe(true);
+  });
+
+  it('treats aces as high', () => {
+    const base = passAll(newGame(5));
+    let s: HeartsState = { ...base, trickNo: 2, leader: 1, turn: 1, hands: [[c('2H')], [c('5C')], [c('KC')], [c('AC')]] };
+    for (const seat of [1, 2, 3, 0] as Seat[]) s = playCard(s, seat, s.hands[seat]![0]!);
+    expect(s.trickWinner).toBe(3);
+    expect(sortHand([c('JD'), c('AD'), c('4D')]).map((x) => x.rank)).toEqual(['4', 'J', 'A']);
   });
 
   it('scores shooting the moon as 26 to everyone else', () => {

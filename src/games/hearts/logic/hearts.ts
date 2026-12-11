@@ -45,7 +45,7 @@ export const SEATS: readonly Seat[] = [0, 1, 2, 3];
 export const PASS_ORDER: readonly PassDir[] = ['left', 'right', 'across', 'hold'];
 export const GAME_OVER_AT = 100;
 
-const rankValue = (c: Card) => ALL_RANKS.indexOf(c.rank) + 2; // 2 … 14 (ace high)
+const rankValue = (c: Card) => (c.rank === 'A' ? 14 : ALL_RANKS.indexOf(c.rank) + 1); // 2 … 14 (ace high)
 export const sameCard = (a: Card, b: Card) => a.rank === b.rank && a.suit === b.suit;
 export const isQueenOfSpades = (c: Card) => c.rank === 'Q' && c.suit === 'S';
 export const points = (c: Card) => (c.suit === 'H' ? 1 : isQueenOfSpades(c) ? 13 : 0);
