@@ -16,6 +16,8 @@ import styles from './SolitaireTable.module.css';
 type Drag = { from: Loc; index: number; count: number; px: number; py: number; dx: number; dy: number; moved: boolean };
 
 type Props = {
+  /** Told how long the animations just started will run (0 once skipped). */
+  onAnimating?(ms: number): void;
   game: Game;
   /** `settle`: the move leaves its automatic follow-up moves (cards going home) to be played next. */
   onPlay(next: Game, settle?: boolean): void;
@@ -25,7 +27,7 @@ type Props = {
 
 const isStock = (loc: Loc) => loc.pile === 'waste' && loc.index === -1;
 
-export function SolitaireTable({ game, onPlay, hint }: Props) {
+export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
   const deck = useDeck();
   const { settings } = useSettings();
   const speed = ANIMATION_SCALE[settings.animation];
@@ -80,12 +82,33 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     for (const [k, v] of delay) if (!isStock(before.get(k)!.loc)) delay.set(k, (other ? MOVE_MS * 0.6 : 0) + v * step);
     // A deal cannot be repeated until its cards have landed (stops accidental double deals).
     if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS * FLIP_TRAVEL;
-    return { delay, flip, moved };
+    // How long until every card has landed.
+    let total = moved.size || flip.size ? MOVE_MS * (flip.size ? FLIP_TRAVEL : 1) : 0;
+    for (const v of delay.values()) total = Math.max(total, v + MOVE_MS * FLIP_TRAVEL);
+    return { delay, flip, moved, total };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
   useEffect(() => {
     prevL.current = L;
   }, [L]);
+
+  // A click while cards are still moving skips straight to the end.
+  const animUntil = useRef(0);
+  const [instant, setInstant] = useState(false);
+  useEffect(() => {
+    setInstant(false);
+    animUntil.current = performance.now() + anim.total;
+    onAnimating?.(anim.total);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anim]);
+  const skipAnimations = (e: React.PointerEvent) => {
+    if (anim.total < 600 || performance.now() >= animUntil.current) return false;
+    e.stopPropagation();
+    animUntil.current = 0;
+    setInstant(true);
+    onAnimating?.(0);
+    return true;
+  };
 
   const pileLen = (loc: Loc) => L.cards.filter((c) => sameLoc(c.loc, loc)).length;
 
@@ -279,7 +302,8 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const renderOrder = useMemo(() => [...L.cards].sort((a, b) => (a.card.id ?? 0) - (b.card.id ?? 0) || a.z - b.z), [L]);
 
   return (
-    <div ref={box} className={`${styles.table} felt`}
+    <div ref={box} className={`${styles.table} felt ${instant ? styles.instant : ''}`}
+      onPointerDownCapture={skipAnimations}
       style={{ '--move-ms': `${MOVE_MS}ms`, '--flip-ms': `${260 * speed}ms` } as React.CSSProperties} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
       onPointerLeave={() => setPeek(null)}
       onContextMenu={(e) => e.preventDefault()}

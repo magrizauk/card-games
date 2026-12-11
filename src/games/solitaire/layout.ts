@@ -28,7 +28,9 @@ export function layout(state: SolitaireState, W: number, H: number, ratio: numbe
   const gapU = 0.14;
   const marginU = 0.3;
   // Width-limited card size, then limit by height so the top row and ~3.2 cards of column fit.
-  let cw = W / (cols + (cols - 1) * gapU + 2 * marginU);
+  // FreeCell's top row has a wider gap between the free cells and the foundations.
+  const splitU = state.variant === 'freecell' ? 0.7 : 0;
+  let cw = W / (cols + (cols - 1) * gapU + 2 * marginU + splitU);
   cw = Math.min(cw, H / (ratio * 3.9 + 0.5), 180);
   const ch = cw * ratio;
   const gap = cw * gapU;
@@ -36,6 +38,8 @@ export function layout(state: SolitaireState, W: number, H: number, ratio: numbe
   const left = (W - totalW) / 2;
   const top = cw * marginU * 0.8;
   const colX = (i: number) => left + i * (cw + gap);
+  const split = (splitU * cw) / 2;
+  const topX = (i: number) => colX(i) + (i < 4 ? -split : split);
   const tableauY = top + ch + gap * 2.2;
 
   const slots: Slot[] = [];
@@ -48,13 +52,13 @@ export function layout(state: SolitaireState, W: number, H: number, ratio: numbe
   if (state.variant === 'freecell') {
     state.cells.forEach((c, i) => {
       const loc: Loc = { pile: 'cell', index: i };
-      slots.push({ loc, x: colX(i), y: top, w: cw, h: ch, });
-      if (c) put(c, loc, 0, colX(i), top);
+      slots.push({ loc, x: topX(i), y: top, w: cw, h: ch, });
+      if (c) put(c, loc, 0, topX(i), top);
     });
     state.foundations.forEach((p, i) => {
       const loc: Loc = { pile: 'foundation', index: i };
-      slots.push({ loc, x: colX(4 + i), y: top, w: cw, h: ch, label: 'A' });
-      p.forEach((c, j) => put(c, loc, j, colX(4 + i), top));
+      slots.push({ loc, x: topX(4 + i), y: top, w: cw, h: ch, label: 'A' });
+      p.forEach((c, j) => put(c, loc, j, topX(4 + i), top));
     });
   } else if (state.variant === 'klondike') {
     const stockLoc: Loc = { pile: 'waste', index: -1 }; // the stock is clicked, never dropped on

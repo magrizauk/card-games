@@ -8,6 +8,8 @@ import type { Loc, Variant } from './logic/types';
 import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
 import { TopBar } from '../../shell/TopBar';
+import { recordSolitaire } from '../../settings/stats';
+import { StatsPanel } from '../../shell/StatsPanel';
 import styles from '../../shell/Screen.module.css';
 
 const SAVE = (v: Variant) => `card-games.save.${v}`;
@@ -39,26 +41,46 @@ function fresh(mode: ModeId, seed = randomSeed(mode)): Game {
   return { ...g, state: withIds(g.state) };
 }
 
-function load(variant: Variant): Game {
+/** For statistics: when the first move was made, and whether the result is already recorded. */
+type Meta = { startedAt: number | null; recorded: boolean };
+const freshMeta = (): Meta => ({ startedAt: null, recorded: false });
+
+function load(variant: Variant): { game: Game; meta: Meta } {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(SAVE(variant)) ?? 'null');
+    const raw = JSON.parse(localStorage.getItem(SAVE(variant)) ?? 'null') as (Record<string, unknown> & { meta?: Meta }) | null;
     if (isSavedGame(raw)) {
       const g = fromSaved(raw);
-      if (!isOver(g)) return g;
+      if (!isOver(g)) return { game: g, meta: (raw as { meta?: Meta }).meta ?? { startedAt: g.moves > 0 ? Date.now() : null, recorded: false } };
     }
   } catch {
     /* ignore a damaged save */
   }
   const saved = localStorage.getItem(MODE(variant)) as ModeId | null;
   const mode = OPTIONS[variant].modes.find((m) => m.id === saved)?.id ?? OPTIONS[variant].modes[0]!.id;
-  return fresh(mode);
+  return { game: fresh(mode), meta: freshMeta() };
 }
 
 export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(): void }) {
-  const [game, setGame] = useState<Game>(() => load(variant));
+  const [initial] = useState(() => load(variant));
+  const [game, setGame] = useState<Game>(initial.game);
+  const meta = useRef<Meta>(initial.meta);
   const [hint, setHint] = useState<{ from: Loc; count: number; to?: Loc } | null>(null);
   const [askDeal, setAskDeal] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const won = isWon(game.state);
+  // The win message waits until the last card has landed (a click skips the animation).
+  const animMs = useRef(0);
+  const [animTick, setAnimTick] = useState(0);
+  const onAnimating = useCallback((ms: number) => {
+    animMs.current = ms;
+    setAnimTick((t) => t + 1);
+  }, []);
+  const [showWin, setShowWin] = useState(false);
+  useEffect(() => {
+    if (!won) return setShowWin(false);
+    const t = window.setTimeout(() => setShowWin(true), animMs.current + 250);
+    return () => window.clearTimeout(t);
+  }, [won, animTick]);
   // Checked just after each move (off the animation's first frame): can any move still make progress?
   const [stuck, setStuck] = useState(false);
   const worker = useRef<Worker | null>(null);
@@ -79,8 +101,14 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   }, [game.state]);
 
   useEffect(() => {
+    // Statistics: the clock starts with the first move; a win is recorded once.
+    if (game.moves > 0 && meta.current.startedAt === null) meta.current = { startedAt: Date.now(), recorded: false };
+    if (won && !meta.current.recorded) {
+      meta.current = { ...meta.current, recorded: true };
+      recordSolitaire(game.mode, { won: true, ms: Date.now() - (meta.current.startedAt ?? Date.now()), moves: game.moves });
+    }
     if (won) localStorage.removeItem(SAVE(variant));
-    else localStorage.setItem(SAVE(variant), JSON.stringify(toSaved(game)));
+    else localStorage.setItem(SAVE(variant), JSON.stringify({ ...toSaved(game), meta: meta.current }));
   }, [game, won, variant]);
 
   const { settings } = useSettings();
@@ -101,6 +129,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   useEffect(() => () => window.clearTimeout(pending.current), []);
 
   const start = (mode: ModeId, seed?: number) => {
+    // Leaving a game that was started but not won counts as a loss, as in the classic games.
+    if (meta.current.startedAt !== null && !meta.current.recorded) recordSolitaire(game.mode, { won: false });
+    meta.current = freshMeta();
     localStorage.setItem(MODE(variant), mode);
     play(fresh(mode, seed));
   };
@@ -161,6 +192,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
         <button className={styles.button} onClick={showHint} title="Hint (H)">
           Hint
         </button>
+        <button className={styles.button} onClick={() => setShowStats(true)}>
+          Statistics
+        </button>
         {canAutoComplete(game.state) && !won && (
           <button className={`${styles.button} ${styles.primary}`} onClick={() => play(autoComplete(game))}>
             Finish
@@ -169,9 +203,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
         <span className={styles.stat}>Moves: {game.moves}</span>
       </TopBar>
 
-      <SolitaireTable game={game} onPlay={play} hint={hint} />
+      <SolitaireTable game={game} onPlay={play} hint={hint} onAnimating={onAnimating} />
 
-      {won && (
+      {won && showWin && (
         <div className={styles.overlay}>
           <div className={styles.dialog}>
             <h2>You won!</h2>
@@ -209,6 +243,18 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
               <button className={styles.close} onClick={() => setStuck(false)} aria-label="Dismiss" title="Dismiss">
                 ×
               </button>
+          </div>
+        </div>
+      )}
+
+      {showStats && (
+        <div className={styles.overlay} onPointerDown={(e) => e.target === e.currentTarget && setShowStats(false)}>
+          <div className={styles.dialog} style={{ maxWidth: 760, width: 760 }}>
+            <h2>{TITLES[variant]} statistics</h2>
+            <StatsPanel initial={variant} fixed />
+            <div className={styles.row}>
+              <button className={`${styles.button} ${styles.primary}`} onClick={() => setShowStats(false)}>Close</button>
+            </div>
           </div>
         </div>
       )}

@@ -10,6 +10,8 @@ import {
   passTarget, playCard, sameCard, type Seat, SEATS, winners,
 } from './logic/hearts';
 import { heartsLayout } from './layout';
+import { recordHeartsGame, recordHeartsHand } from '../../settings/stats';
+import { StatsPanel } from '../../shell/StatsPanel';
 import styles from './Hearts.module.css';
 
 export const PLAYER_NAMES = ['You', 'Ada', 'Ben', 'Cleo'] as const;
@@ -34,6 +36,14 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const [s, setS] = useState<HeartsState>(load);
   const [picked, setPicked] = useState<Card[]>([]);
   const [showScores, setShowScores] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  // The end-of-hand sheet waits for the last trick to reach its winner.
+  const [sheetReady, setSheetReady] = useState(false);
+  useEffect(() => {
+    if (s.phase !== 'handOver' && s.phase !== 'gameOver') return setSheetReady(false);
+    const t = window.setTimeout(() => setSheetReady(true), 320 * ANIMATION_SCALE[settings.animation] + 350);
+    return () => window.clearTimeout(t);
+  }, [s.phase, settings.animation]);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1000, h: 700 });
 
@@ -46,6 +56,16 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   }, []);
 
   useEffect(() => localStorage.setItem(SAVE, JSON.stringify(s)), [s]);
+
+  // Statistics: each finished hand, and each finished game (once).
+  const recorded = useRef(`${s.seed}:${s.history.length}`);
+  useEffect(() => {
+    const key = `${s.seed}:${s.history.length}`;
+    if ((s.phase !== 'handOver' && s.phase !== 'gameOver') || recorded.current === key) return;
+    recorded.current = key;
+    recordHeartsHand(s.history[s.history.length - 1]![0]!, handPoints(s.taken).moon === 0);
+    if (s.phase === 'gameOver') recordHeartsGame(winners(s).includes(0), s.scores[0]!);
+  }, [s]);
 
   // ── The computer players and the table's own pace ──
   useEffect(() => {
@@ -102,6 +122,8 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   };
 
   const newHeartsGame = () => {
+    // Abandoning a game in progress counts as a loss.
+    if (s.phase !== 'gameOver' && (s.history.length > 0 || s.trickNo > 0)) recordHeartsGame(false, null);
     setPicked([]);
     setS(newGame(1 + Math.floor(Math.random() * 1e6)));
   };
@@ -137,6 +159,9 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
         </button>
         <button className={screen.button} onClick={() => setShowScores(true)}>
           Scores
+        </button>
+        <button className={screen.button} onClick={() => setShowStats(true)}>
+          Statistics
         </button>
         <span className={screen.stat}>
           Hand {s.handNo} · {s.passDir === 'hold' ? 'no passing' : `pass ${s.passDir}`}
@@ -188,7 +213,19 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
         </div>
       </div>
 
-      {(s.phase === 'handOver' || s.phase === 'gameOver' || showScores) && (
+      {showStats && (
+        <div className={screen.overlay} onPointerDown={(e) => e.target === e.currentTarget && setShowStats(false)}>
+          <div className={screen.dialog} style={{ maxWidth: 760, width: 760 }}>
+            <h2>Hearts statistics</h2>
+            <StatsPanel initial="hearts" fixed />
+            <div className={screen.row}>
+              <button className={`${screen.button} ${screen.primary}`} onClick={() => setShowStats(false)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(((s.phase === 'handOver' || s.phase === 'gameOver') && sheetReady) || showScores) && (
         <ScoreSheet s={s} onClose={showScores && s.phase !== 'handOver' && s.phase !== 'gameOver' ? () => setShowScores(false) : undefined} onNext={() => { setShowScores(false); setS(nextHand(s)); }} onNewGame={() => { setShowScores(false); newHeartsGame(); }} onExit={onExit} />
       )}
     </div>

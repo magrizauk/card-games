@@ -2,7 +2,7 @@ import { useDeck } from '../cards/DeckContext';
 import { GAMES, type GameId } from '../games/registry';
 import styles from './Launcher.module.css';
 
-export function Launcher({ onOpen, onDecks, onOptions }: { onOpen(id: GameId): void; onDecks(): void; onOptions(): void }) {
+export function Launcher({ onOpen, onDecks, onOptions, onStats }: { onOpen(id: GameId): void; onDecks(): void; onOptions(): void; onStats(): void }) {
   const deck = useDeck();
   return (
     <div className={styles.home}>
@@ -11,6 +11,9 @@ export function Launcher({ onOpen, onDecks, onOptions }: { onOpen(id: GameId): v
         <div className={styles.buttons}>
           <button className={styles.decks} onClick={onDecks}>
             <img src={deck.backSrc} alt="" /> Card decks
+          </button>
+          <button className={styles.decks} onClick={onStats}>
+            <span className={styles.gear} aria-hidden>📊</span> Statistics
           </button>
           <button className={styles.decks} onClick={onOptions}>
             <span className={styles.gear} aria-hidden>⚙</span> Options

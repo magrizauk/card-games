@@ -106,3 +106,8 @@
   .flip .backside { opacity: 0; }
   .shake { animation: none; }
 }
+
+/* Skipping animations: every card jumps to where it is going. */
+.instant .card { transition-duration: 0s !important; transition-delay: 0s !important; }
+.instant .card, .instant .card img { animation: none !important; }
+.instant .card img[class*='backside'] { opacity: 0; }

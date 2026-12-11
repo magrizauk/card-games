@@ -1,0 +1,12 @@
+.panel { display: flex; flex-direction: column; gap: 16px; }
+.tabs, .modes { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--control); align-self: flex-start; }
+.tabs button, .modes button { font: inherit; font-size: 14px; color: var(--text); background: transparent; border: 0; border-radius: 6px; padding: 6px 16px; cursor: pointer; }
+.tabs button:hover, .modes button:hover { background: var(--hover); }
+.tabs .on, .modes .on { background: var(--accent); color: var(--on-accent); }
+.tabs .on:hover, .modes .on:hover { background: var(--accent-hover); }
+.modes button { padding: 4px 12px; font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.footer { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
