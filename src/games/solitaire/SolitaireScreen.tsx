@@ -1,0 +1,188 @@
+import { useCallback, useEffect, useState } from 'react';
+import { autoComplete, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
+import { canAutoComplete, isWon } from './logic/moves';
+import { History } from './logic/history';
+import type { Loc, Variant } from './logic/types';
+import { withIds } from './layout';
+import { SolitaireTable } from './SolitaireTable';
+import { TopBar } from '../../shell/TopBar';
+import styles from '../../shell/Screen.module.css';
+
+const SAVE = (v: Variant) => `card-games.save.${v}`;
+const MODE = (v: Variant) => `card-games.mode.${v}`;
+
+const OPTIONS: Record<Variant, { label: string; modes: { id: ModeId; name: string }[] }> = {
+  freecell: { label: '', modes: [{ id: 'freecell', name: 'FreeCell' }] },
+  spider: {
+    label: 'Suits',
+    modes: [
+      { id: 'spider1', name: '1 suit' },
+      { id: 'spider2', name: '2 suits' },
+      { id: 'spider4', name: '4 suits' },
+    ],
+  },
+  klondike: {
+    label: 'Draw',
+    modes: [
+      { id: 'klondike1', name: 'Draw 1' },
+      { id: 'klondike3', name: 'Draw 3' },
+    ],
+  },
+};
+
+const TITLES: Record<Variant, string> = { freecell: 'FreeCell', spider: 'Spider', klondike: 'Solitaire' };
+
+function fresh(mode: ModeId, seed = randomSeed(mode)): Game {
+  const g = newGame(mode, seed);
+  return { ...g, state: withIds(g.state) };
+}
+
+function load(variant: Variant): Game {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(SAVE(variant)) ?? 'null');
+    if (isSavedGame(raw)) {
+      const g = fromSaved(raw);
+      if (!isOver(g)) return g;
+    }
+  } catch {
+    /* ignore a damaged save */
+  }
+  const saved = localStorage.getItem(MODE(variant)) as ModeId | null;
+  const mode = OPTIONS[variant].modes.find((m) => m.id === saved)?.id ?? OPTIONS[variant].modes[0]!.id;
+  return fresh(mode);
+}
+
+export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(): void }) {
+  const [game, setGame] = useState<Game>(() => load(variant));
+  const [hint, setHint] = useState<{ from: Loc; count: number; to?: Loc } | null>(null);
+  const [askDeal, setAskDeal] = useState(false);
+  const won = isWon(game.state);
+
+  useEffect(() => {
+    if (won) localStorage.removeItem(SAVE(variant));
+    else localStorage.setItem(SAVE(variant), JSON.stringify(toSaved(game)));
+  }, [game, won, variant]);
+
+  const play = useCallback((g: Game) => {
+    setHint(null);
+    setGame(g);
+  }, []);
+
+  const start = (mode: ModeId, seed?: number) => {
+    localStorage.setItem(MODE(variant), mode);
+    play(fresh(mode, seed));
+  };
+
+  const undo = () => play(undoGame(game));
+  const showHint = () => {
+    const m = findHint(game.state);
+    if (!m) return setHint(null);
+    if (m.kind === 'stock') return setHint({ from: { pile: 'waste', index: -1 }, count: 1 });
+    setHint({ from: m.from, count: m.count, to: m.to });
+    window.setTimeout(() => setHint(null), 1600);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        play(undoGame(game));
+      } else if (e.key === 'F2') {
+        e.preventDefault();
+        play(fresh(game.mode));
+      } else if (e.key.toLowerCase() === 'h' && !e.ctrlKey) {
+        showHint();
+      } else if (e.key === 'Escape') {
+        onExit();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const opts = OPTIONS[variant];
+  const seed = seedOf(game.state);
+
+  return (
+    <div className={styles.screen}>
+      <TopBar title={TITLES[variant]} onBack={onExit}>
+        {opts.modes.length > 1 && (
+          <select className={styles.select} aria-label={opts.label} value={game.mode} onChange={(e) => start(e.target.value as ModeId)}>
+            {opts.modes.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <button className={styles.button} onClick={() => start(game.mode)} title="New game (F2)">
+          New game
+        </button>
+        {variant === 'freecell' && (
+          <button className={styles.button} onClick={() => setAskDeal(true)} title="Choose a game number">
+            Game #{seed}
+          </button>
+        )}
+        <button className={styles.button} onClick={undo} disabled={!History.canUndo(game.history)} title="Undo (Ctrl+Z)">
+          Undo
+        </button>
+        <button className={styles.button} onClick={showHint} title="Hint (H)">
+          Hint
+        </button>
+        {canAutoComplete(game.state) && !won && (
+          <button className={`${styles.button} ${styles.primary}`} onClick={() => play(autoComplete(game))}>
+            Finish
+          </button>
+        )}
+        <span className={styles.stat}>Moves: {game.moves}</span>
+      </TopBar>
+
+      <SolitaireTable game={game} onPlay={play} hint={hint} />
+
+      {won && (
+        <div className={styles.overlay}>
+          <div className={styles.dialog}>
+            <h2>You won!</h2>
+            <p>
+              {TITLES[variant]} in {game.moves} moves{game.undos ? `, ${game.undos} undos` : ''}.
+            </p>
+            <div className={styles.row}>
+              <button className={`${styles.button} ${styles.primary}`} onClick={() => start(game.mode)}>
+                Play again
+              </button>
+              <button className={styles.button} onClick={onExit}>
+                Back to games
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {askDeal && (
+        <div className={styles.overlay} onPointerDown={(e) => e.target === e.currentTarget && setAskDeal(false)}>
+          <form
+            className={styles.dialog}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const n = Number(new FormData(e.currentTarget).get('deal'));
+              if (Number.isInteger(n) && n >= 1 && n <= 1_000_000) start('freecell', n);
+              setAskDeal(false);
+            }}
+          >
+            <h2>Select game</h2>
+            <p>Games 1 to 32000 match the classic Windows deals.</p>
+            <input className={styles.input} name="deal" type="number" min={1} max={1000000} defaultValue={seed} autoFocus />
+            <div className={styles.row}>
+              <button className={`${styles.button} ${styles.primary}`} type="submit">
+                Deal
+              </button>
+              <button className={styles.button} type="button" onClick={() => setAskDeal(false)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

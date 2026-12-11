@@ -1,0 +1,175 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeck } from '../../cards/DeckContext';
+import { cardName } from '../../cards/types';
+import { bestMoveFrom, type Game, movableCount, playMove, sameLoc } from './logic/game';
+import type { Loc, Move } from './logic/types';
+import { layout, type Placed, type Slot } from './layout';
+import styles from './SolitaireTable.module.css';
+
+type Drag = { from: Loc; index: number; count: number; px: number; py: number; dx: number; dy: number; moved: boolean };
+
+type Props = {
+  game: Game;
+  onPlay(next: Game): void;
+  /** Cards to flash as a hint (their pile and index range). */
+  hint: { from: Loc; count: number; to?: Loc } | null;
+};
+
+const isStock = (loc: Loc) => loc.pile === 'waste' && loc.index === -1;
+
+export function SolitaireTable({ game, onPlay, hint }: Props) {
+  const deck = useDeck();
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 900, h: 600 });
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [shake, setShake] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const L = useMemo(() => layout(game.state, size.w, size.h, deck.ratio), [game.state, size, deck.ratio]);
+
+  const pileLen = (loc: Loc) => L.cards.filter((c) => sameLoc(c.loc, loc)).length;
+
+  const tryMove = (m: Move): boolean => {
+    const next = playMove(game, m);
+    if (next === game) return false;
+    onPlay(next);
+    return true;
+  };
+
+  /** Best drop target for the dragged cards: the slot overlapping the lead card the most. */
+  const dropTarget = (d: Drag): Slot | null => {
+    const lead = L.cards.find((c) => sameLoc(c.loc, d.from) && c.index === d.index);
+    if (!lead) return null;
+    const x = lead.x + d.dx;
+    const y = lead.y + d.dy;
+    let best: Slot | null = null;
+    let bestArea = 0;
+    for (const s of L.slots) {
+      if (isStock(s.loc) || sameLoc(s.loc, d.from)) continue;
+      // A column's drop area runs from its top to just below its last card.
+      const last = L.cards.filter((c) => sameLoc(c.loc, s.loc)).pop();
+      const h = s.loc.pile === 'tableau' ? Math.max(L.ch, (last ? last.y - s.y : 0) + L.ch * 1.2) : s.h;
+      const ox = Math.min(x + L.cw, s.x + s.w) - Math.max(x, s.x);
+      const oy = Math.min(y + L.ch, s.y + h) - Math.max(y, s.y);
+      const area = ox > 0 && oy > 0 ? ox * oy : 0;
+      if (area > bestArea) {
+        bestArea = area;
+        best = s;
+      }
+    }
+    return best;
+  };
+
+  const onPointerDown = (e: React.PointerEvent, p: Placed) => {
+    if (e.button !== 0) return;
+    if (isStock(p.loc)) {
+      if (!tryMove({ kind: 'stock' })) flash('stock');
+      return;
+    }
+    const len = pileLen(p.loc);
+    const count = len - p.index;
+    if (!p.card.up || count > movableCount(game.state, p.loc)) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    setDrag({ from: p.loc, index: p.index, count, px: e.clientX, py: e.clientY, dx: 0, dy: 0, moved: false });
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.px;
+    const dy = e.clientY - drag.py;
+    setDrag({ ...drag, dx, dy, moved: drag.moved || Math.hypot(dx, dy) > 5 });
+  };
+
+  const flash = (key: string) => {
+    setShake(key);
+    window.setTimeout(() => setShake(null), 350);
+  };
+
+  const onPointerUp = () => {
+    if (!drag) return;
+    const d = drag;
+    setDrag(null);
+    if (!d.moved) {
+      // A click sends the cards to the best place, like double-click in the classic games.
+      const m = bestMoveFrom(game.state, d.from, d.count);
+      if (!m || !tryMove(m)) flash(`${d.from.pile}${d.from.index}`);
+      return;
+    }
+    const t = dropTarget(d);
+    if (!t) return;
+    let to = t.loc;
+    // Any foundation will do: send the card to the one that fits.
+    if (to.pile === 'foundation' && game.state.variant !== 'spider') {
+      const fits = game.state.foundations.findIndex((_, i) => playMove(game, { kind: 'move', from: d.from, to: { pile: 'foundation', index: i }, count: d.count }) !== game);
+      if (fits >= 0) to = { pile: 'foundation', index: fits };
+    }
+    if (to.pile === 'cell' && game.state.variant === 'freecell' && game.state.cells[to.index]) {
+      const free = game.state.cells.findIndex((c) => c === null);
+      if (free >= 0) to = { pile: 'cell', index: free };
+    }
+    tryMove({ kind: 'move', from: d.from, to, count: d.count });
+  };
+
+  // Clicking an empty stock in Klondike turns the waste back over.
+  const onSlotDown = (s: Slot) => {
+    if (isStock(s.loc)) tryMove({ kind: 'stock' });
+  };
+
+  useEffect(() => {
+    if (!drag) return;
+    const cancel = () => setDrag(null);
+    window.addEventListener('blur', cancel);
+    return () => window.removeEventListener('blur', cancel);
+  }, [drag]);
+
+  const inDrag = (p: Placed) => !!drag && sameLoc(p.loc, drag.from) && p.index >= drag.index;
+  const inHint = (p: Placed) => !!hint && sameLoc(p.loc, hint.from) && p.index >= pileLen(p.loc) - hint.count;
+  const radius = L.cw * 0.07;
+
+  return (
+    <div ref={box} className={`${styles.table} felt`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
+      {L.slots.map((s) => (
+        <div
+          key={`${s.loc.pile}${s.loc.index}`}
+          className={`${styles.slot} ${hint?.to && sameLoc(hint.to, s.loc) ? styles.hintSlot : ''}`}
+          style={{ left: s.x, top: s.y, width: L.cw, height: L.ch, borderRadius: radius, fontSize: L.cw * 0.3 }}
+          onPointerDown={() => onSlotDown(s)}
+        >
+          {s.label}
+        </div>
+      ))}
+      {L.cards.map((p) => {
+        const dragging = inDrag(p);
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+          .filter(Boolean)
+          .join(' ');
+        return (
+          <div
+            key={p.key}
+            className={cls}
+            style={{
+              left: p.x,
+              top: p.y,
+              width: L.cw,
+              height: L.ch,
+              zIndex: dragging ? 1000 + p.z : p.z,
+              borderRadius: radius,
+              transform: dragging ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined,
+            }}
+            onPointerDown={(e) => onPointerDown(e, p)}
+            aria-label={p.card.up ? cardName(p.card) : 'Face-down card'}
+          >
+            <img src={p.card.up ? deck.faceSrc(p.card) : deck.backSrc} alt="" draggable={false} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}

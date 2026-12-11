@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "modern",
+  "name": "Modern backs",
+  "author": "Card Games project",
+  "licence": "GPL-3.0-or-later",
+  "width": 169.075,
+  "height": 244.64,
+  "backs": [
+    { "id": "ocean", "name": "Ocean", "file": "backs/ocean.svg" },
+    { "id": "ember", "name": "Ember", "file": "backs/ember.svg" },
+    { "id": "forest", "name": "Forest", "file": "backs/forest.svg" },
+    { "id": "graphite", "name": "Graphite", "file": "backs/graphite.svg" }
+  ]
+}

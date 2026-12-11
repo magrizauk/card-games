@@ -1,0 +1,33 @@
+.home { height: 100%; overflow: auto; padding: 32px 40px; box-sizing: border-box; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.header h1 { font-size: 28px; font-weight: 600; margin: 0; }
+.decks {
+  display: flex; align-items: center; gap: 10px;
+  font: inherit; font-size: 14px; color: var(--text);
+  padding: 6px 14px 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--control); cursor: pointer;
+}
+.decks:hover { background: var(--hover); }
+.decks img { height: 28px; border-radius: 3px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.tile {
+  display: flex; flex-direction: column; text-align: left;
+  padding: 0; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: inherit; cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.tile:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 10px 28px rgb(0 0 0 / 0.16); }
+.tile:disabled { cursor: default; }
+.tile:disabled .art { filter: saturate(0.4); opacity: 0.75; }
+.art { height: 170px; display: grid; place-items: center; }
+.art img {
+  grid-area: 1 / 1; height: 120px; border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); background: #fff;
+}
+.text { padding: 14px 18px 18px; }
+.text h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.text p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.badge { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--hover); color: var(--muted); }

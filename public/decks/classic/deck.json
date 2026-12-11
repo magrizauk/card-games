@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "classic",
+  "name": "Classic",
+  "author": "David Bellot and Huub de Beer (SVG-cards 4.0.2)",
+  "licence": "LGPL-2.1-or-later",
+  "source": "https://github.com/htdebeer/SVG-cards",
+  "width": 169.075,
+  "height": 244.64,
+  "faces": "faces/{code}.svg",
+  "jokers": { "red": "faces/joker-red.svg", "black": "faces/joker-black.svg" }
+}

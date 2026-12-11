@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="169.075" height="244.64" viewBox="0 0 169.075 244.64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23262b"/><stop offset="1" stop-color="#4a5059"/></linearGradient>
+    <pattern id="p" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0H12M0 0V12" stroke="#d9dee6" stroke-opacity="0.13" stroke-width="1.2" fill="none"/>
+    </pattern>
+    <clipPath id="c"><rect x="9" y="9" width="151.075" height="226.640" rx="9"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="168.075" height="243.640" rx="12" fill="#ffffff" stroke="#00000033"/>
+  <g clip-path="url(#c)">
+    <rect x="9" y="9" width="151.075" height="226.640" fill="url(#g)"/>
+    <rect x="9" y="9" width="151.075" height="226.640" fill="url(#p)"/>
+    <circle cx="84.537" cy="122.320" r="58" fill="#d9dee6" fill-opacity="0.08"/>
+  </g>
+  <rect x="9" y="9" width="151.075" height="226.640" rx="9" fill="none" stroke="#d9dee6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <g transform="translate(84.537 122.320)" fill="none" stroke="#d9dee6" stroke-opacity="0.85" stroke-width="2.2">
+    <path d="M0 -34 L24 0 L0 34 L-24 0 Z"/>
+    <path d="M0 -20 L14 0 L0 20 L-14 0 Z" fill="#d9dee6" fill-opacity="0.25"/>
+    <circle r="44" stroke-opacity="0.35"/>
+  </g>
+</svg>
