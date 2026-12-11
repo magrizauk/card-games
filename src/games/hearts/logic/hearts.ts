@@ -165,8 +165,8 @@ export function whyIllegal(s: HeartsState, seat: Seat, card: Card): string | nul
   if (s.trickNo === 0 && s.trick.length === 0) return 'The 2♣ must lead the first trick.';
   if (s.trick.length === 0) return "Hearts can't be led until they've been broken.";
   const led = s.trick[0]!.card.suit;
-  if (card.suit !== led) return `You must follow suit: play ${SUIT_NAMES[led]}.`;
-  return 'No hearts or Q♠ on the first trick.';
+  if (card.suit !== led && s.hands[seat]!.some((c) => c.suit === led)) return `You must follow suit: play ${SUIT_NAMES[led]}.`;
+  return `You have no ${SUIT_NAMES[led]}, but hearts and the Q♠ can't be played on the first trick.`;
 }
 
 export function trickWinner(trick: Play[]): Seat {

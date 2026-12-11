@@ -73,6 +73,9 @@ describe('Hearts rules', () => {
     expect(whyIllegal(s, 0, c('2D'))).toMatch(/follow suit: play clubs/);
     const lead: HeartsState = { ...s, trick: [], leader: 0, hands: [[c('2H'), c('9C')], [], [], []] };
     expect(whyIllegal(lead, 0, c('2H'))).toMatch(/broken/);
+    const first: HeartsState = { ...s, trickNo: 0, hands: [[c('AH'), c('4S')], [], [], []] };
+    expect(whyIllegal(first, 0, c('AH'))).toMatch(/no clubs, but hearts .* first trick/);
+    expect(whyIllegal(first, 0, c('4S'))).toBeNull();
   });
 
   it('scores shooting the moon as 26 to everyone else', () => {
