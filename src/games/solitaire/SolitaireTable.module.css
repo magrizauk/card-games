@@ -77,7 +77,7 @@
 
 @keyframes flip {
   0% { scale: 1 1; }
-  50% { scale: 0 1; }
+  50% { scale: 0 1.06; }
   100% { scale: 1 1; }
 }
 @keyframes show-back {

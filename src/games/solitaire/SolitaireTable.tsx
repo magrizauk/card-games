@@ -8,6 +8,8 @@ import { layout, type Layout, type Placed, type Slot } from './layout';
 
 /** Normal-speed timings; Options scales them (see ANIMATION_SCALE). */
 export const BASE_MOVE_MS = 280;
+/** A card that turns over on its way (draw, deal) travels this much slower, so the flip is seen in flight. */
+export const FLIP_TRAVEL = 1.6;
 const BASE_DEAL_STAGGER = 70;
 import styles from './SolitaireTable.module.css';
 
@@ -77,7 +79,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     const step = (game.state.variant === 'spider' ? 35 : 110) * speed;
     for (const [k, v] of delay) if (!isStock(before.get(k)!.loc)) delay.set(k, (other ? MOVE_MS * 0.6 : 0) + v * step);
     // A deal cannot be repeated until its cards have landed (stops accidental double deals).
-    if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS;
+    if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS * FLIP_TRAVEL;
     return { delay, flip, moved };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
@@ -280,7 +282,15 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
               transitionDelay: anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
               // A card turning over while it travels (a draw or a deal) flips for the length of the trip.
               animationDelay: anim.flip.has(p.key) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
-              animationDuration: anim.flip.has(p.key) && anim.moved.has(p.key) ? `${MOVE_MS}ms` : undefined,
+              ...(anim.flip.has(p.key) && anim.moved.has(p.key)
+                ? {
+                    // Even pace for both, so the card turns over across the whole trip, not after landing.
+                    transitionDuration: `${MOVE_MS * FLIP_TRAVEL}ms`,
+                    transitionTimingFunction: 'ease-in-out',
+                    animationDuration: `${MOVE_MS * FLIP_TRAVEL}ms`,
+                    animationTimingFunction: 'linear',
+                  }
+                : {}),
               top: p.y,
               width: L.cw,
               height: L.ch,

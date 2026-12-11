@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
-import { BASE_MOVE_MS } from './SolitaireTable';
+import { BASE_MOVE_MS, FLIP_TRAVEL } from './SolitaireTable';
 import { autoComplete, settleGame, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
 import { canAutoComplete, isWon } from './logic/moves';
 import { History } from './logic/history';
@@ -83,7 +83,7 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
       // Cards that go home by themselves follow once the player's card has landed.
       const settled = settle ? settleGame(g) : g;
       if (settled === g) return;
-      const wait = BASE_MOVE_MS * ANIMATION_SCALE[settings.animation] + 40;
+      const wait = BASE_MOVE_MS * FLIP_TRAVEL * ANIMATION_SCALE[settings.animation] + 40;
       pending.current = window.setTimeout(() => setGame((cur) => (cur === g ? settled : cur)), wait);
     },
     [settings.animation],
