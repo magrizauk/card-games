@@ -10,10 +10,15 @@
 .title { font-size: 18px; font-weight: 600; margin: 0 8px 0 0; }
 .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
 .back {
-  width: 34px; height: 34px; border-radius: 8px; border: 0;
-  background: transparent; color: var(--text); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px 0 6px; margin-left: -6px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--text); font: inherit; cursor: pointer;
+  transition: background 120ms ease;
 }
+.back .title { margin: 0; }
 .back:hover { background: var(--hover); }
+.back:hover .backIcon { translate: -2px 0; }
+.backIcon { width: 18px; height: 18px; flex: none; transition: translate 120ms ease; }
 
 .button, .select, .input {
   font: inherit; font-size: 14px; color: var(--text);
