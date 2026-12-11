@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { autoComplete, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
+import { BASE_MOVE_MS } from './SolitaireTable';
+import { autoComplete, settleGame, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
 import { canAutoComplete, isWon } from './logic/moves';
 import { History } from './logic/history';
 import { isStuck } from './logic/stuck';
@@ -71,10 +73,22 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
     else localStorage.setItem(SAVE(variant), JSON.stringify(toSaved(game)));
   }, [game, won, variant]);
 
-  const play = useCallback((g: Game) => {
-    setHint(null);
-    setGame(g);
-  }, []);
+  const { settings } = useSettings();
+  const pending = useRef<number | undefined>(undefined);
+  const play = useCallback(
+    (g: Game, settle = false) => {
+      window.clearTimeout(pending.current);
+      setHint(null);
+      setGame(g);
+      // Cards that go home by themselves follow once the player's card has landed.
+      const settled = settle ? settleGame(g) : g;
+      if (settled === g) return;
+      const wait = BASE_MOVE_MS * ANIMATION_SCALE[settings.animation] + 40;
+      pending.current = window.setTimeout(() => setGame((cur) => (cur === g ? settled : cur)), wait);
+    },
+    [settings.animation],
+  );
+  useEffect(() => () => window.clearTimeout(pending.current), []);
 
   const start = (mode: ModeId, seed?: number) => {
     localStorage.setItem(MODE(variant), mode);

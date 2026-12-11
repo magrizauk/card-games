@@ -7,7 +7,7 @@ import type { Loc, Move } from './logic/types';
 import { layout, type Layout, type Placed, type Slot } from './layout';
 
 /** Normal-speed timings; Options scales them (see ANIMATION_SCALE). */
-const BASE_MOVE_MS = 280;
+export const BASE_MOVE_MS = 280;
 const BASE_DEAL_STAGGER = 70;
 import styles from './SolitaireTable.module.css';
 
@@ -15,7 +15,8 @@ type Drag = { from: Loc; index: number; count: number; px: number; py: number; d
 
 type Props = {
   game: Game;
-  onPlay(next: Game): void;
+  /** `settle`: the move leaves its automatic follow-up moves (cards going home) to be played next. */
+  onPlay(next: Game, settle?: boolean): void;
   /** Cards to flash as a hint (their pile and index range). */
   hint: { from: Loc; count: number; to?: Loc } | null;
 };
@@ -87,9 +88,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const pileLen = (loc: Loc) => L.cards.filter((c) => sameLoc(c.loc, loc)).length;
 
   const tryMove = (m: Move): boolean => {
-    const next = playMove(game, m);
+    const next = playMove(game, m, false);
     if (next === game) return false;
-    onPlay(next);
+    // Taking a card back from a foundation must not send it straight home again.
+    onPlay(next, !(m.kind === 'move' && m.from.pile === 'foundation'));
     return true;
   };
 

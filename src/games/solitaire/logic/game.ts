@@ -85,16 +85,27 @@ function settle(state: SolitaireState, move: Move): SolitaireState {
   return autoFoundation(state).reduce<SolitaireState>((s, m) => applyMove(s, m), state);
 }
 
+/** Plays the safe foundation moves now available, in the same undo step. Returns the same game if there are none. */
+export function settleGame(game: Game): Game {
+  const moves = autoFoundation(game.state);
+  if (moves.length === 0) return game;
+  return { ...game, state: moves.reduce<SolitaireState>((s, m) => applyMove(s, m), game.state) };
+}
+
 /** Won, or ended early with the Finish button. */
 export const isOver = (game: Game): boolean => game.finishedEarly === true || isWon(game.state);
 
 /** Ends the game early (Finish button): it is over and scores nothing. */
 export const finishGame = (game: Game): Game => (isOver(game) ? game : { ...game, finishedEarly: true });
 
-/** The player's move plus the safe auto-moves it allows, as one undo step. Illegal → the same game. */
-export function playMove(game: Game, move: Move): Game {
+/**
+ * The player's move plus the safe auto-moves it allows, as one undo step. Illegal → the same game.
+ * With `withAutoMoves` false the auto-moves are left for `settleGame`, so they can be animated after it.
+ */
+export function playMove(game: Game, move: Move, withAutoMoves = true): Game {
   if (isOver(game) || !isLegalMove(game.state, move)) return game;
-  const next = settle(applyMove(game.state, move), move);
+  const played = applyMove(game.state, move);
+  const next = withAutoMoves ? settle(played, move) : played;
   return { ...game, state: next, history: History.push(game.history, game.state), moves: game.moves + 1 };
 }
 
