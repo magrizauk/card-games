@@ -1,6 +1,6 @@
 {
   "pick": [
-    "cards-pack-take-out-1.ogg"
+    "card-place-2.ogg"
   ],
   "place": [
     "card-place-1.ogg",
@@ -45,7 +45,8 @@
     "card-fan-2.ogg"
   ],
   "trick": [
-    "card-fan-1.ogg"
+    "card-slide-5.ogg",
+    "card-slide-7.ogg"
   ],
   "queen": [
     "chips-stack-1.ogg"
@@ -54,11 +55,11 @@
     "chips-handle-5.ogg"
   ],
   "gain": {
-    "pick": 0.5,
+    "pick": 0.3,
     "deal": 0.7,
     "invalid": 0.4,
     "stuck": 0.6,
     "home": 0.8,
-    "trick": 0.7
+    "trick": 0.8
   }
 }
