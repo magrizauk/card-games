@@ -1,0 +1,10 @@
+.hero { display: flex; align-items: center; gap: 20px; padding: 20px; }
+.icon { width: 72px; height: 72px; flex: none; }
+.name { font-size: 22px !important; color: var(--text) !important; margin: 0 !important; }
+.version { margin: 2px 0 6px; color: var(--muted); font-size: 13px; }
+.blurb { margin: 0; font-size: 14px; }
+.text { font-size: 14px; line-height: 1.5; margin: 6px 0 14px; }
+.licence { font-size: 13px; white-space: nowrap; }
+.note { margin: 0 0 14px; }
+.hero a, .text a, .licence a, .note a { color: var(--accent); }
+a { color: var(--accent); }
