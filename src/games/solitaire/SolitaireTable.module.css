@@ -44,6 +44,11 @@
   box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgb(0 0 0 / 0.3);
 }
 
+.selected {
+  box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgb(0 0 0 / 0.3);
+}
+.selected img { filter: brightness(0.88) saturate(1.1); }
+
 .hintSlot {
   border-color: var(--accent);
   border-style: solid;

@@ -23,6 +23,11 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const [size, setSize] = useState({ w: 900, h: 600 });
   const [drag, setDrag] = useState<Drag | null>(null);
   const [shake, setShake] = useState<string | null>(null);
+  /** Cards picked up by a click, waiting for a second click on where they should go. */
+  const [selected, setSelected] = useState<{ from: Loc; index: number; count: number } | null>(null);
+
+  // A new position (move, undo, new game) clears the selection.
+  useEffect(() => setSelected(null), [game]);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -67,15 +72,45 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     return best;
   };
 
+  /**
+   * Moves `count` cards from `from` to the pile `to`. Any foundation or free cell will do, and
+   * onto a column it moves as many of the cards as fit there, like the classic games.
+   */
+  const moveTo = (from: Loc, count: number, to: Loc): boolean => {
+    if (to.pile === 'foundation' && game.state.variant !== 'spider') {
+      const fits = game.state.foundations.findIndex((_, i) => playMove(game, { kind: 'move', from, to: { pile: 'foundation', index: i }, count }) !== game);
+      if (fits >= 0) to = { pile: 'foundation', index: fits };
+    }
+    if (to.pile === 'cell' && game.state.variant === 'freecell' && game.state.cells[to.index]) {
+      const free = game.state.cells.findIndex((c) => c === null);
+      if (free >= 0) to = { pile: 'cell', index: free };
+    }
+    for (let n = count; n >= 1; n--) if (tryMove({ kind: 'move', from, to, count: n })) return true;
+    return false;
+  };
+
+  /** Second click of a click-to-move: send the selected cards to this pile. */
+  const clickTarget = (to: Loc) => {
+    const sel = selected!;
+    setSelected(null);
+    if (sameLoc(sel.from, to)) return; // clicking the same pile again cancels
+    if (!moveTo(sel.from, sel.count, to)) flash(`${sel.from.pile}${sel.from.index}`);
+  };
+
   const onPointerDown = (e: React.PointerEvent, p: Placed) => {
     if (e.button !== 0) return;
     if (isStock(p.loc)) {
+      setSelected(null);
       if (!tryMove({ kind: 'stock' })) flash('stock');
       return;
     }
     const len = pileLen(p.loc);
     const count = len - p.index;
-    if (!p.card.up || count > movableCount(game.state, p.loc)) return;
+    const movable = p.card.up && count <= movableCount(game.state, p.loc);
+    if (!movable) {
+      if (selected) clickTarget(p.loc);
+      return;
+    }
     (e.target as Element).setPointerCapture?.(e.pointerId);
     setDrag({ from: p.loc, index: p.index, count, px: e.clientX, py: e.clientY, dx: 0, dy: 0, moved: false });
   };
@@ -97,29 +132,35 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     const d = drag;
     setDrag(null);
     if (!d.moved) {
-      // A click sends the cards to the best place, like double-click in the classic games.
-      const m = bestMoveFrom(game.state, d.from, d.count);
-      if (!m || !tryMove(m)) flash(`${d.from.pile}${d.from.index}`);
+      // Click to select, click the destination to move (as in the classic Windows games).
+      if (selected) clickTarget(d.from);
+      else setSelected({ from: d.from, index: d.index, count: d.count });
       return;
     }
+    setSelected(null);
     const t = dropTarget(d);
-    if (!t) return;
-    let to = t.loc;
-    // Any foundation will do: send the card to the one that fits.
-    if (to.pile === 'foundation' && game.state.variant !== 'spider') {
-      const fits = game.state.foundations.findIndex((_, i) => playMove(game, { kind: 'move', from: d.from, to: { pile: 'foundation', index: i }, count: d.count }) !== game);
-      if (fits >= 0) to = { pile: 'foundation', index: fits };
-    }
-    if (to.pile === 'cell' && game.state.variant === 'freecell' && game.state.cells[to.index]) {
-      const free = game.state.cells.findIndex((c) => c === null);
-      if (free >= 0) to = { pile: 'cell', index: free };
-    }
-    tryMove({ kind: 'move', from: d.from, to, count: d.count });
+    if (t) moveTo(d.from, d.count, t.loc);
   };
 
-  // Clicking an empty stock in Klondike turns the waste back over.
+  /** Double-click: FreeCell sends the card to a free cell as Windows did; the others send it to the best place. */
+  const onDoubleClick = (p: Placed) => {
+    setSelected(null);
+    const count = pileLen(p.loc) - p.index;
+    if (!p.card.up || isStock(p.loc) || count > movableCount(game.state, p.loc)) return;
+    if (game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
+      const free = game.state.cells.findIndex((c) => c === null);
+      if (free >= 0 && tryMove({ kind: 'move', from: p.loc, to: { pile: 'cell', index: free }, count: 1 })) return;
+    }
+    const m = bestMoveFrom(game.state, p.loc, count);
+    if (!m || !tryMove(m)) flash(`${p.loc.pile}${p.loc.index}`);
+  };
+
+  // Clicking an empty stock in Klondike turns the waste back over; an empty pile can be a destination.
   const onSlotDown = (s: Slot) => {
-    if (isStock(s.loc)) tryMove({ kind: 'stock' });
+    if (isStock(s.loc)) {
+      setSelected(null);
+      tryMove({ kind: 'stock' });
+    } else if (selected) clickTarget(s.loc);
   };
 
   useEffect(() => {
@@ -130,6 +171,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   }, [drag]);
 
   const inDrag = (p: Placed) => !!drag && sameLoc(p.loc, drag.from) && p.index >= drag.index;
+  const inSelected = (p: Placed) => !!selected && sameLoc(p.loc, selected.from) && p.index >= selected.index;
   const inHint = (p: Placed) => !!hint && sameLoc(p.loc, hint.from) && p.index >= pileLen(p.loc) - hint.count;
   const radius = L.cw * 0.07;
 
@@ -147,7 +189,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       ))}
       {L.cards.map((p) => {
         const dragging = inDrag(p);
-        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
           .join(' ');
         return (
@@ -164,6 +206,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
               transform: dragging ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined,
             }}
             onPointerDown={(e) => onPointerDown(e, p)}
+            onDoubleClick={() => onDoubleClick(p)}
             aria-label={p.card.up ? cardName(p.card) : 'Face-down card'}
           >
             <img src={p.card.up ? deck.faceSrc(p.card) : deck.backSrc} alt="" draggable={false} />
