@@ -57,7 +57,7 @@ export function OptionsScreen({ onExit }: { onExit(): void }) {
           <Row title="Clicking a card" help="Select it and click where it should go, or move it straight to the best place.">
             <Choice k="clickToMove" options={[{ value: 'select', label: 'Select, then click' }, { value: 'auto', label: 'Move automatically' }]} />
           </Row>
-          <Row title="Double-clicking a card" help="Windows style: in FreeCell the card goes to a free cell; in Spider and Solitaire it goes to the best place.">
+          <Row title="Double-clicking a card" help="Windows style: in FreeCell the card goes to a free cell; in Spider and Solitaire it goes to the best place. In FreeCell and Solitaire, right-clicking the last card of a pile does the same.">
             <Choice k="doubleClick" options={[{ value: 'off', label: 'Off' }, { value: 'best', label: 'Best place' }, { value: 'classic', label: 'Windows style' }]} />
           </Row>
         </section>

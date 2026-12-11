@@ -144,7 +144,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
 
   const onPointerDown = (e: React.PointerEvent, p: Placed) => {
     if (e.button === 2) {
-      if (p.card.up && !isStock(p.loc)) setPeek({ loc: p.loc, index: p.index });
+      if (!p.card.up || isStock(p.loc)) return;
+      // The last card of a pile is already in full view: in FreeCell and Solitaire a right-click plays it instead.
+      if (game.state.variant !== 'spider' && p.index === pileLen(p.loc) - 1) quickMove(p);
+      else setPeek({ loc: p.loc, index: p.index });
       return;
     }
     if (e.button !== 0) return;
@@ -198,10 +201,16 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
 
   /** Double-click (Options): to the best place, or Windows style where FreeCell sends the card to a free cell. */
   const onDoubleClick = (p: Placed) => {
+    if (settings.clickToMove === 'auto') return; // each click already moved it
+    quickMove(p);
+  };
+
+  /** The double-click move (see Options). Also what a right-click on a pile's last card does in FreeCell and Solitaire. */
+  const quickMove = (p: Placed) => {
     setSelected(null);
     const count = pileLen(p.loc) - p.index;
     if (!p.card.up || isStock(p.loc) || count > movableCount(game.state, p.loc)) return;
-    if (settings.doubleClick === 'off' || settings.clickToMove === 'auto') return; // with auto, each click already moved it
+    if (settings.doubleClick === 'off') return;
     if (settings.doubleClick === 'classic' && game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
       const free = game.state.cells.findIndex((c) => c === null);
       if (free >= 0 && tryMove({ kind: 'move', from: p.loc, to: { pile: 'cell', index: free }, count: 1 })) return;
