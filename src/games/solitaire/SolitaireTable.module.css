@@ -65,13 +65,24 @@
   transition: opacity 160ms ease, transform 160ms ease;
 }
 
-.flip img {
-  animation: flip var(--flip-ms, 260ms) var(--ease) both;
+.card img.backside { position: absolute; inset: 0; }
+
+/* Turning a card over: it narrows to an edge showing its back, then widens showing its face. */
+.flip {
+  animation: flip var(--flip-ms, 260ms) ease-in-out both;
+}
+.flip .backside {
+  animation: show-back var(--flip-ms, 260ms) step-end both;
 }
 
 @keyframes flip {
-  from { transform: perspective(600px) rotateY(90deg); }
-  to { transform: perspective(600px) rotateY(0); }
+  0% { scale: 1 1; }
+  50% { scale: 0 1; }
+  100% { scale: 1 1; }
+}
+@keyframes show-back {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 .hintSlot {
@@ -91,6 +102,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
-  .flip img { animation: none; }
+  .flip, .flip .backside { animation: none; }
+  .flip .backside { opacity: 0; }
   .shake { animation: none; }
 }

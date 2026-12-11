@@ -57,6 +57,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     const before = new Map((prevL.current?.cards ?? []).map((c) => [c.key, c]));
     const delay = new Map<string, number>();
     const flip = new Set<string>();
+    const moved = new Set<string>();
     let dealt = 0;
     let home = 0;
     let other = false;
@@ -66,6 +67,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       if (!was) continue;
       if (!was.card.up && c.card.up) flip.add(c.key);
       if (sameLoc(was.loc, c.loc)) continue;
+      moved.add(c.key);
       if (isStock(was.loc) && c.loc.pile === 'tableau') delay.set(c.key, DEAL_STAGGER * dealt++);
       else if (c.loc.pile === 'foundation' && was.loc.pile !== 'foundation') delay.set(c.key, home++);
       else other = true;
@@ -75,7 +77,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     for (const [k, v] of delay) if (!isStock(before.get(k)!.loc)) delay.set(k, (other ? MOVE_MS * 0.6 : 0) + v * step);
     // A deal cannot be repeated until its cards have landed (stops accidental double deals).
     if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS;
-    return { delay, flip };
+    return { delay, flip, moved };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
   useEffect(() => {
@@ -265,7 +267,9 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
             style={{
               left: p.x,
               transitionDelay: anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
-              animationDelay: anim.flip.has(p.key) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)! + MOVE_MS * 0.4}ms` : undefined,
+              // A card turning over while it travels (a draw or a deal) flips for the length of the trip.
+              animationDelay: anim.flip.has(p.key) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
+              animationDuration: anim.flip.has(p.key) && anim.moved.has(p.key) ? `${MOVE_MS}ms` : undefined,
               top: p.y,
               width: L.cw,
               height: L.ch,
@@ -278,6 +282,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
             aria-label={p.card.up ? cardName(p.card) : 'Face-down card'}
           >
             <img src={p.card.up ? deck.faceSrc(p.card) : deck.backSrc} alt="" draggable={false} />
+            {anim.flip.has(p.key) && <img className={styles.backside} style={{ animationDelay: 'inherit', animationDuration: 'inherit' }} src={deck.backSrc} alt="" draggable={false} />}
           </div>
         );
       })}
