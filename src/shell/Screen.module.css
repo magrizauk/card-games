@@ -46,3 +46,15 @@
 .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 
 @keyframes fade { from { opacity: 0; } }
+.banner {
+  position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 4000;
+  display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px;
+  border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: rise 200ms ease;
+}
+.banner .row { margin-top: 0; }
+.close { border: 0; background: transparent; color: var(--muted); font-size: 20px; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; }
+.close:hover { background: var(--hover); }
+@keyframes rise { from { opacity: 0; translate: -50% 12px; } }
+.banner .button { white-space: nowrap; }
+.banner > div:first-child { max-width: 380px; }

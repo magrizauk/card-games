@@ -3,7 +3,7 @@ import { parseCard } from './deck';
 import { dealFreeCell } from './freecell';
 import { dealSpider } from './spider';
 import { isStuck } from './stuck';
-import type { FreeCellState } from './types';
+import type { FreeCellState, KlondikeState } from './types';
 
 const col = (codes: string) => codes.split(' ').map((c) => parseCard(c));
 
@@ -31,5 +31,24 @@ describe('isStuck', () => {
   });
   it('is false when a buried ace can be dug out', () => {
     expect(isStuck(dead(['KS', 'KH', null, null]))).toBe(false);
+  });
+});
+
+describe('isStuck in Solitaire', () => {
+  it('never judges before the player has been through the stock', async () => {
+    const { dealKlondike } = await import('./klondike');
+    const s = dealKlondike(3, 1);
+    expect(isStuck({ ...s, tableau: s.tableau.map((p) => p.map((c) => ({ ...c }))) })).toBe(false);
+  });
+  it('counts turning a face-down card over as progress', () => {
+    const k = (code: string, up = true) => parseCard(code, up);
+    const base: KlondikeState = {
+      variant: 'klondike', seed: 1, draw: 1, passes: 1, stock: [], waste: [], foundations: [[], [], [], []],
+      tableau: [[k('8C', false), k('4H')], [k('5S')], [], [], [], [], []],
+    };
+    // 4H onto 5S turns the 8C over: progress, so not stuck.
+    expect(isStuck(base)).toBe(false);
+    // Without the face-down card, moving 4H back and forth leads nowhere.
+    expect(isStuck({ ...base, tableau: [[k('8C'), k('4H')], [k('5S')], [], [], [], [], []] })).toBe(true);
   });
 });

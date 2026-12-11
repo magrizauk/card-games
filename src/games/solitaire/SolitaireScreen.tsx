@@ -181,11 +181,12 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
       )}
 
       {stuck && !won && (
-        <div className={styles.overlay}>
-          <div className={styles.dialog}>
-            <h2>No more moves</h2>
-            <p>There are no moves left that can get another card home. Undo to try a different route, play this deal again, or start a new game.</p>
-            <div className={styles.row}>
+        // A bar, not a dialog: the player can still make any legal move.
+        <div className={styles.banner} role="status">
+          <div>
+            <strong>No more useful moves.</strong> Nothing left can get a card home{variant === 'freecell' ? '' : ' or turn one over'}.
+          </div>
+          <div className={styles.row}>
               <button className={styles.button} onClick={undo} disabled={!History.canUndo(game.history)}>
                 Undo
               </button>
@@ -195,7 +196,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
               <button className={`${styles.button} ${styles.primary}`} onClick={() => start(game.mode)}>
                 New game
               </button>
-            </div>
+              <button className={styles.close} onClick={() => setStuck(false)} aria-label="Dismiss" title="Dismiss">
+                ×
+              </button>
           </div>
         </div>
       )}

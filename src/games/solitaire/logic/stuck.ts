@@ -2,8 +2,11 @@ import { applyMove, autoFoundation, isWon, legalMoves } from './moves';
 import type { Pile, SolitaireState } from './types';
 
 /**
- * A position is stuck when no sequence of moves can ever put another card home (or deal from the
- * stock): every legal move only shuffles cards between the same few positions, or there are none.
+ * A position is stuck when no sequence of moves can ever put another card home, turn a face-down
+ * card over, or deal from the stock: every legal move only shuffles cards between the same few
+ * positions, or there are none. Turning a card over counts as progress, so the search never relies
+ * on knowing what a face-down card is. In Solitaire the player must also have been through the
+ * stock once, so it never judges cards the player has not seen.
  *
  * It explores every position reachable from here (breadth first). Reaching one with more cards home
  * means it is not stuck. Running out of new positions means it is. A large search is cut off and
@@ -11,6 +14,7 @@ import type { Pile, SolitaireState } from './types';
  */
 export function isStuck(state: SolitaireState, limit = 2500): boolean {
   if (isWon(state)) return false;
+  if (state.variant === 'klondike' && state.passes === 0 && state.stock.length > 0) return false;
   const start = progress(state);
   const seen = new Set<string>([key(state)]);
   const queue: SolitaireState[] = [state];
@@ -31,10 +35,13 @@ export function isStuck(state: SolitaireState, limit = 2500): boolean {
   return true;
 }
 
-/** Cards home, plus (Spider) cards still to deal, counted so a deal is progress too. */
+/** Grows with every card home, every face-down card turned over and (Spider) every deal. */
 function progress(s: SolitaireState): number {
   const home = s.foundations.reduce((n, f) => n + f.length, 0);
-  return s.variant === 'spider' ? home * 2 + (50 - s.stock.length) : home;
+  const hidden = s.tableau.reduce((n, p) => n + p.filter((c) => !c.up).length, 0);
+  const dealt = s.variant === 'spider' ? 50 - s.stock.length : 0;
+  // Weights keep any single step of progress from being cancelled out by another (e.g. a card going home).
+  return (home + dealt) * 1000 - hidden;
 }
 
 const pileKey = (p: Pile) => p.map((c) => (c.up ? '' : '~') + c.rank + c.suit).join(',');
