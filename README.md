@@ -1,7 +1,48 @@
-# Tauri + React + Typescript
+# Card Games
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
+Spider, FreeCell, Hearts and more for Windows 10/11: the gameplay of the Windows 95/98 classics
+with a modern look. Card fronts and backs are SVG deck packs that anyone can make
+(see [docs/deck-packs.md](docs/deck-packs.md)).
 
-## Recommended IDE Setup
+Built with [Tauri 2](https://tauri.app), React and TypeScript.
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+## Status
+
+| Game | State |
+|---|---|
+| FreeCell | Playable. Game numbers 1–32000 match the classic Windows deals. |
+| Spider | Playable, 1, 2 or 4 suits. |
+| Solitaire (Klondike) | Playable, draw 1 or 3. |
+| Hearts | Not started. |
+
+Controls: drag cards, or click a card to send it to the best place. Ctrl+Z undo, F2 new game,
+H hint, Esc back to the game list. Games in progress are saved automatically.
+
+## Develop
+
+Needs Node 20+ and, for the desktop app, Rust and the
+[Tauri prerequisites for Windows](https://tauri.app/start/prerequisites/).
+
+```
+npm install
+npm run dev          # browser at http://localhost:1420
+npm run tauri dev    # desktop window
+npm test             # rules, layout and deck-pack tests
+npm run tauri build  # Windows installer (MSI and NSIS)
+```
+
+## Layout
+
+- `src/shell/` launcher, deck picker, shared top bar
+- `src/cards/` card types, deck-pack format, loader and import (IndexedDB)
+- `src/games/registry.ts` the games the launcher shows
+- `src/games/solitaire/` table layout, drag and drop, and the rules engine in `logic/`
+- `public/decks/` built-in deck packs
+- `scripts/split_svg_cards.py` rebuilds the classic fronts from the svg-cards package
+
+## Licences
+
+The app is GPL-3.0-or-later (see `LICENSE`). It includes:
+
+- Solitaire rules engine adapted from [ZoliQua/Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game), MIT (`LICENSES/Solitaire-Game-MIT.txt`).
+- Classic card fronts from [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot and Huub de Beer, LGPL-2.1 (`LICENSES/SVG-cards-LGPL-2.1.txt`).
