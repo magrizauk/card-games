@@ -4,7 +4,6 @@ import { BASE_MOVE_MS, FLIP_TRAVEL } from './SolitaireTable';
 import { autoComplete, settleGame, fromSaved, findHint, type Game, isOver, isSavedGame, type ModeId, newGame, randomSeed, seedOf, toSaved, undoGame } from './logic/game';
 import { canAutoComplete, isWon } from './logic/moves';
 import { History } from './logic/history';
-import { isStuck } from './logic/stuck';
 import type { Loc, Variant } from './logic/types';
 import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
@@ -62,9 +61,20 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   const won = isWon(game.state);
   // Checked just after each move (off the animation's first frame): can any move still make progress?
   const [stuck, setStuck] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  const asked = useRef(0);
+  useEffect(() => {
+    const w = new Worker(new URL('./logic/stuck.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<{ id: number; stuck: boolean }>) => {
+      if (e.data.id === asked.current) setStuck(e.data.stuck);
+    };
+    worker.current = w;
+    return () => w.terminate();
+  }, []);
   useEffect(() => {
     setStuck(false);
-    const t = window.setTimeout(() => setStuck(isStuck(game.state)), 120);
+    // Ask once the cards have settled; a newer position makes the older answer irrelevant.
+    const t = window.setTimeout(() => worker.current?.postMessage({ id: ++asked.current, state: game.state }), 600);
     return () => window.clearTimeout(t);
   }, [game.state]);
 
