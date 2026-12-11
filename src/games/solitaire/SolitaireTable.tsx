@@ -199,9 +199,36 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       return;
     }
     setSelected(null);
+    // Remember where the cards were let go, so they slide on from there (to their new pile, or back).
+    dropStarts.current = new Map(
+      L.cards.filter((c) => sameLoc(c.loc, d.from) && c.index >= d.index).map((c) => [c.key, { x: c.x + d.dx, y: c.y + d.dy, z: 2000 + c.index }]),
+    );
     const t = dropTarget(d);
     if (t) moveTo(d.from, d.count, t.loc);
   };
+
+  // After a drop: put the cards where they were released, with no animation, then let them slide home.
+  const cardEls = useRef(new Map<string, HTMLDivElement>());
+  const dropStarts = useRef<Map<string, { x: number; y: number; z: number }> | null>(null);
+  useLayoutEffect(() => {
+    const starts = dropStarts.current;
+    if (!starts || drag) return;
+    dropStarts.current = null;
+    for (const [key, start] of starts) {
+      const el = cardEls.current.get(key);
+      const target = L.cards.find((c) => c.key === key);
+      if (!el || !target) continue;
+      el.style.transition = 'none';
+      el.style.left = `${start.x}px`;
+      el.style.top = `${start.y}px`;
+      el.style.zIndex = String(start.z); // stay above the other cards while sliding
+      void el.offsetWidth; // apply the start position before animating
+      el.style.transition = '';
+      el.style.left = `${target.x}px`;
+      el.style.top = `${target.y}px`;
+      window.setTimeout(() => (el.style.zIndex = String(target.z)), MOVE_MS + 50);
+    }
+  });
 
   /** Double-click (Options): to the best place, or Windows style where FreeCell sends the card to a free cell. */
   const onDoubleClick = (p: Placed) => {
@@ -279,6 +306,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
         return (
           <div
             key={p.key}
+            ref={(el) => {
+              if (el) cardEls.current.set(p.key, el);
+              else cardEls.current.delete(p.key);
+            }}
             className={cls}
             style={{
               left: p.x,
