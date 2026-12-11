@@ -5,7 +5,6 @@
   "place": [
     "card-place-1.ogg",
     "card-place-2.ogg",
-    "card-place-3.ogg",
     "card-place-4.ogg"
   ],
   "draw": [
@@ -28,8 +27,9 @@
     "card-shuffle.ogg"
   ],
   "home": [
-    "card-shove-3.ogg",
-    "card-shove-4.ogg"
+    "card-place-1.ogg",
+    "card-place-2.ogg",
+    "card-place-4.ogg"
   ],
   "reset": [
     "card-fan-1.ogg"
@@ -55,7 +55,7 @@
     "chips-handle-5.ogg"
   ],
   "gain": {
-    "pick": 0.3,
+    "pick": 0.45,
     "deal": 0.7,
     "invalid": 0.4,
     "stuck": 0.6,
