@@ -8,6 +8,7 @@ import type { Loc, Variant } from './logic/types';
 import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
 import { TopBar } from '../../shell/TopBar';
+import { HowToPlay } from '../../shell/HowToPlay';
 import { recordSolitaire } from '../../settings/stats';
 import { StatsPanel } from '../../shell/StatsPanel';
 import styles from '../../shell/Screen.module.css';
@@ -67,6 +68,7 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   const [hint, setHint] = useState<{ from: Loc; count: number; to?: Loc } | null>(null);
   const [askDeal, setAskDeal] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const won = isWon(game.state);
   // The win message waits until the last card has landed (a click skips the animation).
   const animMs = useRef(0);
@@ -150,6 +152,12 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         play(undoGame(game));
+      } else if (e.key === 'F1') {
+        e.preventDefault();
+        setShowHelp((v) => !v);
+      } else if (showHelp) {
+        if (e.key === 'Escape') setShowHelp(false);
+        return;
       } else if (e.key === 'F2') {
         e.preventDefault();
         play(fresh(game.mode));
@@ -194,6 +202,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
         </button>
         <button className={styles.button} onClick={() => setShowStats(true)}>
           Statistics
+        </button>
+        <button className={styles.button} onClick={() => setShowHelp(true)} title="How to play (F1)">
+          How to play
         </button>
         {canAutoComplete(game.state) && !won && (
           <button className={`${styles.button} ${styles.primary}`} onClick={() => play(autoComplete(game))}>
@@ -246,6 +257,8 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
           </div>
         </div>
       )}
+
+      {showHelp && <HowToPlay game={variant} onClose={() => setShowHelp(false)} />}
 
       {showStats && (
         <div className={styles.overlay} onPointerDown={(e) => e.target === e.currentTarget && setShowStats(false)}>

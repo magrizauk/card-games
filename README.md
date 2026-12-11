@@ -15,7 +15,7 @@ Built with [Tauri 2](https://tauri.app), React and TypeScript.
 | Solitaire (Klondike) | Playable, draw 1 or 3. |
 | Hearts | Playable against three computer players, with Windows rules (passing, no points on the first trick, shooting the moon, game to 100). |
 
-Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a card to the best place (in FreeCell, to a free cell); this can be changed or turned off in Options. Hold the right mouse button on a card to see it in full; in FreeCell and Solitaire, right-clicking the last card of a pile plays it like a double-click. Ctrl+Z undo, F2 new game,
+Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a card to the best place (in FreeCell, to a free cell); this can be changed or turned off in Options. Hold the right mouse button on a card to see it in full; in FreeCell and Solitaire, right-clicking the last card of a pile plays it like a double-click. Ctrl+Z undo, F1 how to play, F2 new game,
 H hint, Esc back to the game list. Games in progress are saved automatically. The Options screen sets animation speed, sound, theme, table colour and click behaviour.
 
 ## Develop

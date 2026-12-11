@@ -3,6 +3,7 @@ import { useDeck } from '../../cards/DeckContext';
 import { cardName } from '../../cards/types';
 import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { TopBar } from '../../shell/TopBar';
+import { HowToPlay } from '../../shell/HowToPlay';
 import screen from '../../shell/Screen.module.css';
 import { choosePassCards, choosePlay } from './logic/ai';
 import {
@@ -37,6 +38,7 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const [picked, setPicked] = useState<Card[]>([]);
   const [showScores, setShowScores] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   // The end-of-hand sheet waits for the last trick to reach its winner.
   const [sheetReady, setSheetReady] = useState(false);
   useEffect(() => {
@@ -130,6 +132,15 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F1') {
+        e.preventDefault();
+        setShowHelp((v) => !v);
+        return;
+      }
+      if (showHelp) {
+        if (e.key === 'Escape') setShowHelp(false);
+        return;
+      }
       if (e.key === 'Escape') onExit();
       if (e.key === 'F2') newHeartsGame();
     };
@@ -162,6 +173,9 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
         </button>
         <button className={screen.button} onClick={() => setShowStats(true)}>
           Statistics
+        </button>
+        <button className={screen.button} onClick={() => setShowHelp(true)} title="How to play (F1)">
+          How to play
         </button>
         <span className={screen.stat}>
           Hand {s.handNo} · {s.passDir === 'hold' ? 'no passing' : `pass ${s.passDir}`}
@@ -212,6 +226,8 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
           )}
         </div>
       </div>
+
+      {showHelp && <HowToPlay game="hearts" onClose={() => setShowHelp(false)} />}
 
       {showStats && (
         <div className={screen.overlay} onPointerDown={(e) => e.target === e.currentTarget && setShowStats(false)}>
