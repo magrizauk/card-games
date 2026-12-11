@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardCode, parseCard as c, RANKS } from './deck';
 import { dealFreeCell, maxSupermove, planFreeCellMove } from './freecell';
-import { bestMove, fromState, playMove } from './game';
+import { bestMove, fromState, moveFrames, playMove } from './game';
 import { History } from './history';
 import { applyMove, autoFoundation, canAutoComplete, isLegalMove, isWon, legalMoves } from './moves';
 import type { FreeCellState, Pile } from './types';
@@ -202,6 +202,18 @@ describe('long runs moved by way of another column', () => {
     const g = playMove(fromState(state()), move, false);
     expect(g.moves).toBe(1);
     expect(g.state.tableau[4]).toHaveLength(0);
+  });
+
+  it('can be shown one card at a time, every step legal', () => {
+    const frames = moveFrames(state(), move);
+    expect(frames.length).toBeGreaterThan(7);
+    let prev = state();
+    for (const f of frames as FreeCellState[]) {
+      const changed = f.tableau.reduce((n, p, i) => n + Math.abs(p.length - prev.tableau[i]!.length), 0) + f.cells.filter((x, i) => x !== prev.cells[i]).length;
+      expect(changed).toBe(2); // one card left one place and arrived at another
+      prev = f;
+    }
+    expect(frames.at(-1)).toEqual(playMove(fromState(state()), move, false).state);
   });
 
   it('refuses when no column can take the parked cards', () => {

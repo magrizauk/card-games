@@ -125,21 +125,48 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   }, [game, won, variant]);
 
   const { settings } = useSettings();
-  const pending = useRef<number | undefined>(undefined);
+  const timers = useRef<number[]>([]);
+  // While a move plays out card by card: how to jump straight to its end (a click does that).
+  const finishNow = useRef<(() => void) | null>(null);
+  const clearTimers = () => {
+    for (const t of timers.current) window.clearTimeout(t);
+    timers.current = [];
+    finishNow.current = null;
+  };
   const play = useCallback(
-    (g: Game, settle = false) => {
-      window.clearTimeout(pending.current);
+    (g: Game, settle = false, frames: readonly Game['state'][] = []) => {
+      clearTimers();
       setHint(null);
-      setGame(g);
+      const scale = ANIMATION_SCALE[settings.animation];
+      const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
       // Cards that go home by themselves follow once the player's card has landed.
       const settled = settle ? settleGame(g) : g;
-      if (settled === g) return;
-      const wait = BASE_MOVE_MS * FLIP_TRAVEL * ANIMATION_SCALE[settings.animation] + 40;
-      pending.current = window.setTimeout(() => setGame((cur) => (cur === g ? settled : cur)), wait);
+      const afterLanding = () => {
+        if (settled !== g) later(BASE_MOVE_MS * FLIP_TRAVEL * scale + 40, () => setGame((cur) => (cur === g ? settled : cur)));
+      };
+      if (frames.length < 2 || scale === 0) {
+        setGame(g);
+        afterLanding();
+        return;
+      }
+      // One card at a time, as in the classic game; each step starts before the last has quite landed.
+      const step = BASE_MOVE_MS * 0.55 * scale;
+      const shown = frames.slice(0, -1).map((state) => ({ ...g, state }));
+      shown.forEach((frame, i) => later(i * step, () => setGame(frame)));
+      later(shown.length * step, () => {
+        finishNow.current = null;
+        setGame(g);
+        afterLanding();
+      });
+      finishNow.current = () => {
+        clearTimers();
+        setGame(g);
+        if (settled !== g) setGame(settled);
+      };
     },
     [settings.animation],
   );
-  useEffect(() => () => window.clearTimeout(pending.current), []);
+  useEffect(() => clearTimers, []);
 
   const start = (mode: ModeId, seed?: number) => {
     // Leaving a game that was started but not won counts as a loss, as in the classic games.
@@ -186,7 +213,14 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   const seed = seedOf(game.state);
 
   return (
-    <div className={styles.screen}>
+    <div
+      className={styles.screen}
+      onPointerDownCapture={(e) => {
+        if (!finishNow.current) return;
+        e.stopPropagation();
+        finishNow.current();
+      }}
+    >
       <TopBar title={TITLES[variant]} onBack={onExit}>
         {opts.modes.length > 1 && (
           <select className={styles.select} aria-label={opts.label} value={game.mode} onChange={(e) => start(e.target.value as ModeId)}>

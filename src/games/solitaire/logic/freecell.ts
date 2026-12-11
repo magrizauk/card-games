@@ -97,6 +97,57 @@ export function planFreeCellMove(s: FreeCellState, move: Move, depth = 2): Move[
   return null;
 }
 
+/**
+ * A move as the single-card steps a player would make (via free cells and empty columns),
+ * so it can be animated card by card as in the classic game. Plans via another column too.
+ * Returns [move] when it is a single card, and null when the move is impossible.
+ */
+export function expandFreeCellMove(s: FreeCellState, move: Move): Move[] | null {
+  const plan = planFreeCellMove(s, move);
+  if (!plan) return null;
+  const out: Move[] = [];
+  let cur = s;
+  for (const m of plan) {
+    const steps = m.kind === 'move' && m.count > 1 && m.from.pile === 'tableau' && m.to.pile === 'tableau' ? singleSteps(cur, m.from.index, m.to.index, m.count) : [m];
+    for (const step of steps) cur = freeCellApply(cur, step);
+    out.push(...steps);
+  }
+  return out;
+}
+
+/** Moves n cards from column a to column b one at a time, using free cells and empty columns. */
+function singleSteps(s: FreeCellState, a: number, b: number, n: number): Move[] {
+  const out: Move[] = [];
+  let cur = s;
+  const go = (m: Move) => {
+    cur = freeCellApply(cur, m);
+    out.push(m);
+  };
+  const col = (index: number): Loc => ({ pile: 'tableau', index });
+  const run = (from: number, to: number, count: number, empties: number[]) => {
+    const free = cur.cells.flatMap((c, i) => (c === null ? [i] : []));
+    if (count <= free.length + 1) {
+      const used = free.slice(0, count - 1);
+      for (const i of used) go({ kind: 'move', from: col(from), to: { pile: 'cell', index: i }, count: 1 });
+      go({ kind: 'move', from: col(from), to: col(to), count: 1 });
+      for (const i of [...used].reverse()) go({ kind: 'move', from: { pile: 'cell', index: i }, to: col(to), count: 1 });
+      return;
+    }
+    const [e, ...rest] = empties;
+    if (e === undefined) {
+      go({ kind: 'move', from: col(from), to: col(to), count }); // cannot happen for a legal move
+      return;
+    }
+    const half = Math.min(count - 1, (free.length + 1) * 2 ** rest.length);
+    run(from, e, half, rest);
+    run(from, to, count - half, rest);
+    run(e, to, half, [...rest]);
+  };
+  const empties = cur.tableau.flatMap((p, i) => (p.length === 0 && i !== b && i !== a ? [i] : []));
+  run(a, b, n, empties);
+  return out;
+}
+
 export function freeCellApply(s: FreeCellState, move: Move): FreeCellState {
   if (move.kind === 'stock' || !freeCellIsLegal(s, move)) return s;
   const { from, to, count } = move;

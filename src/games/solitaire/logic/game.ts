@@ -1,5 +1,5 @@
 import { RANKS, stacksAlternating, SUITS, top } from './deck';
-import { dealFreeCell, planFreeCellMove } from './freecell';
+import { dealFreeCell, expandFreeCellMove, planFreeCellMove } from './freecell';
 import { History } from './history';
 import { dealKlondike } from './klondike';
 import { applyMove, autoFoundation, canAutoComplete, isLegalMove, isWon, legalMoves } from './moves';
@@ -170,6 +170,20 @@ export function movableCount(state: SolitaireState, loc: Loc): number {
 export function planMove(state: SolitaireState, move: Move): Move[] | null {
   if (isLegalMove(state, move)) return [move];
   return state.variant === 'freecell' ? planFreeCellMove(state, move) : null;
+}
+
+/**
+ * FreeCell: the positions a multi-card move passes through when played one card at a time
+ * (the last one is the move's result). Empty when there is nothing in between to show.
+ */
+export function moveFrames(state: SolitaireState, move: Move): SolitaireState[] {
+  if (state.variant !== 'freecell') return [];
+  const steps = expandFreeCellMove(state, move);
+  if (!steps || steps.length < 2) return [];
+  const frames: SolitaireState[] = [];
+  let cur: SolitaireState = state;
+  for (const m of steps) frames.push((cur = applyMove(cur, m)));
+  return frames;
 }
 
 /** Every legal move of exactly these cards (any empty column / cell / foundation counts once). */

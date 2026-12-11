@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDeck } from '../../cards/DeckContext';
 import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { cardName } from '../../cards/types';
-import { bestMoveFrom, type Game, movableCount, playMove, sameLoc } from './logic/game';
+import { bestMoveFrom, type Game, movableCount, moveFrames, playMove, sameLoc } from './logic/game';
 import type { Loc, Move } from './logic/types';
 import { cancelSounds, playSound, type SoundName } from '../../sound/sound';
 import { layout, type Layout, type Placed, type Slot } from './layout';
@@ -21,7 +21,8 @@ type Props = {
   onAnimating?(ms: number): void;
   game: Game;
   /** `settle`: the move leaves its automatic follow-up moves (cards going home) to be played next. */
-  onPlay(next: Game, settle?: boolean): void;
+  /** frames: positions to show on the way (FreeCell moves played one card at a time). */
+  onPlay(next: Game, settle?: boolean, frames?: readonly Game['state'][]): void;
   /** Cards to flash as a hint (their pile and index range). */
   hint: { from: Loc; count: number; to?: Loc } | null;
 };
@@ -144,7 +145,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     const next = playMove(game, m, false);
     if (next === game) return false;
     // Taking a card back from a foundation must not send it straight home again.
-    onPlay(next, !(m.kind === 'move' && m.from.pile === 'foundation'));
+    onPlay(next, !(m.kind === 'move' && m.from.pile === 'foundation'), moveFrames(game.state, m));
     return true;
   };
 
