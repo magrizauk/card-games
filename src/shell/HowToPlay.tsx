@@ -27,7 +27,7 @@ const HELP: Record<HelpGame, { title: string; body: ReactNode }> = {
           <li>In the columns, build <b>down in alternating colours</b>: a red 6 on a black 7, and so on.</li>
           <li>The four <b>free cells</b> at the top left each hold one card while you work.</li>
           <li>Any card can go into an empty column.</li>
-          <li>You can move a run of cards at once if there are enough free cells and empty columns to do it one card at a time.</li>
+          <li>You can move a run of cards at once if there are enough free cells and empty columns to do it one card at a time. A longer run can still go if another column can hold part of it on the way; the game does those steps for you.</li>
           <li>Cards that are safe to send home go there by themselves.</li>
         </ul>
         <h3>Tips</h3>

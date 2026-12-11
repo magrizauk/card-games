@@ -1,5 +1,5 @@
 import { RANKS, stacksAlternating, SUITS, top } from './deck';
-import { dealFreeCell } from './freecell';
+import { dealFreeCell, planFreeCellMove } from './freecell';
 import { History } from './history';
 import { dealKlondike } from './klondike';
 import { applyMove, autoFoundation, canAutoComplete, isLegalMove, isWon, legalMoves } from './moves';
@@ -103,8 +103,10 @@ export const finishGame = (game: Game): Game => (isOver(game) ? game : { ...game
  * With `withAutoMoves` false the auto-moves are left for `settleGame`, so they can be animated after it.
  */
 export function playMove(game: Game, move: Move, withAutoMoves = true): Game {
-  if (isOver(game) || !isLegalMove(game.state, move)) return game;
-  const played = applyMove(game.state, move);
+  if (isOver(game)) return game;
+  const steps = planMove(game.state, move);
+  if (!steps) return game;
+  const played = steps.reduce<SolitaireState>((s, m) => applyMove(s, m), game.state);
   const next = withAutoMoves ? settle(played, move) : played;
   return { ...game, state: next, history: History.push(game.history, game.state), moves: game.moves + 1 };
 }
@@ -161,6 +163,15 @@ export function movableCount(state: SolitaireState, loc: Loc): number {
   return n;
 }
 
+/**
+ * The steps that carry out a move: itself when legal; in FreeCell, a run too long for one go
+ * may also be moved via another column (as the player could do by hand). Null when impossible.
+ */
+export function planMove(state: SolitaireState, move: Move): Move[] | null {
+  if (isLegalMove(state, move)) return [move];
+  return state.variant === 'freecell' ? planFreeCellMove(state, move) : null;
+}
+
 /** Every legal move of exactly these cards (any empty column / cell / foundation counts once). */
 function movesOf(state: SolitaireState, from: Loc, count: number): Move[] {
   return legalMoves(state).filter((m) => m.kind === 'move' && sameLoc(m.from, from) && m.count === count);
@@ -184,6 +195,13 @@ const targetRank = (state: SolitaireState, m: Move & { kind: 'move' }): number =
  */
 export function bestMove(state: SolitaireState, from: Loc, count: number): Move | null {
   const options = movesOf(state, from, count) as (Move & { kind: 'move' })[];
+  if (options.length === 0 && state.variant === 'freecell' && from.pile === 'tableau' && count > 1) {
+    // A long run that only fits by way of another column.
+    state.tableau.forEach((p, j) => {
+      const m: Move = { kind: 'move', from, to: { pile: 'tableau', index: j }, count };
+      if (p.length > 0 && j !== from.index && planFreeCellMove(state, m)) options.push(m);
+    });
+  }
   if (options.length === 0) return null;
   return [...options].sort((a, b) => targetRank(state, a) - targetRank(state, b))[0]!;
 }

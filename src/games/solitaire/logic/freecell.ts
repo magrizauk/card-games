@@ -64,6 +64,39 @@ export function freeCellIsLegal(s: FreeCellState, move: Move): boolean {
   return from.pile === 'cell' || count <= maxSupermove(s, !t);
 }
 
+/**
+ * A run too long to move in one go may still get there by parking its lower part on another
+ * column first: park k cards on column C, move the rest, then bring the k cards across.
+ * Returns the steps (a legal move gives just itself), or null when no such plan exists.
+ */
+export function planFreeCellMove(s: FreeCellState, move: Move, depth = 2): Move[] | null {
+  if (freeCellIsLegal(s, move)) return [move];
+  if (depth === 0 || move.kind === 'stock' || move.from.pile !== 'tableau' || move.to.pile !== 'tableau') return null;
+  const { from, to, count } = move;
+  const src = s.tableau[from.index];
+  const dst = s.tableau[to.index];
+  if (!src || !dst || count < 2 || !isRun(src, count, stacksAlternating)) return null;
+  const t = top(dst);
+  if (t && !stacksAlternating(src[src.length - count]!, t)) return null;
+  for (let k = count - 1; k >= 1; k--) {
+    const parked = src[src.length - k]!;
+    for (let c = 0; c < s.tableau.length; c++) {
+      if (c === from.index || c === to.index) continue;
+      const ct = top(s.tableau[c]!);
+      if (!ct || !stacksAlternating(parked, ct)) continue;
+      const park: Move = { kind: 'move', from, to: { pile: 'tableau', index: c }, count: k };
+      if (!freeCellIsLegal(s, park)) continue;
+      const s1 = freeCellApply(s, park);
+      const rest = planFreeCellMove(s1, { kind: 'move', from, to, count: count - k }, depth - 1);
+      if (!rest) continue;
+      const s2 = rest.reduce<FreeCellState>((x, m) => freeCellApply(x, m), s1);
+      const back: Move = { kind: 'move', from: { pile: 'tableau', index: c }, to, count: k };
+      if (freeCellIsLegal(s2, back)) return [park, ...rest, back];
+    }
+  }
+  return null;
+}
+
 export function freeCellApply(s: FreeCellState, move: Move): FreeCellState {
   if (move.kind === 'stock' || !freeCellIsLegal(s, move)) return s;
   const { from, to, count } = move;

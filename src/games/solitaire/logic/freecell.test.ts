@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardCode, parseCard as c, RANKS } from './deck';
-import { dealFreeCell, maxSupermove } from './freecell';
+import { dealFreeCell, maxSupermove, planFreeCellMove } from './freecell';
+import { bestMove, fromState, playMove } from './game';
 import { History } from './history';
 import { applyMove, autoFoundation, canAutoComplete, isLegalMove, isWon, legalMoves } from './moves';
 import type { FreeCellState, Pile } from './types';
@@ -170,5 +171,43 @@ describe('FreeCell foundations', () => {
     const moves = legalMoves(s);
     expect(moves.length).toBeGreaterThan(0);
     for (const m of moves) expect(isLegalMove(s, m)).toBe(true);
+  });
+});
+
+describe('long runs moved by way of another column', () => {
+  const col = (s: string) => s.split(' ').map((x) => c(x));
+  const state = (): FreeCellState =>
+    emptyFreeCell({
+      foundations: [col('AS 2S 3S'), col('AH 2H'), col('AD 2D'), col('AC')],
+      tableau: [col('QC JC'), col('KD QS JD 10C'), col('9C'), col('7H 6C'), col('9D 8S 7D 6S 5D 4C 3D'), col('KS QD'), col('8D 5H KH 4S'), col('7C 3C 8H 4D 6H 5S')],
+    });
+  const move = { kind: 'move', from: tab(4), to: tab(1), count: 7 } as const;
+
+  it('needs more than one go (5 cards at most here)', () => {
+    expect(maxSupermove(state(), false)).toBe(5);
+    expect(isLegalMove(state(), move)).toBe(false);
+  });
+
+  it('parks the lower cards on the 6♣, moves the rest, then brings them across', () => {
+    const steps = planFreeCellMove(state(), move)!;
+    expect(steps).toHaveLength(3);
+    const end = steps.reduce<FreeCellState>((s, m) => applyMove(s, m), state());
+    expect(end.tableau[1]!.map(cardCode).join(' ')).toBe('KD QS JD 10C 9D 8S 7D 6S 5D 4C 3D');
+    expect(end.tableau[3]!.map(cardCode).join(' ')).toBe('7H 6C');
+    expect(end.tableau[4]).toHaveLength(0);
+  });
+
+  it('is found by a double-click and played as one move', () => {
+    expect(bestMove(state(), tab(4), 7)).toEqual(move);
+    const g = playMove(fromState(state()), move, false);
+    expect(g.moves).toBe(1);
+    expect(g.state.tableau[4]).toHaveLength(0);
+  });
+
+  it('refuses when no column can take the parked cards', () => {
+    const s = state();
+    s.tableau[3] = col('QH');
+    s.tableau[6] = col('8D 5H KH 4H');
+    expect(planFreeCellMove(s, move)).toBeNull();
   });
 });
