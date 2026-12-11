@@ -247,6 +247,9 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const inSelected = (p: Placed) => !!selected && sameLoc(p.loc, selected.from) && p.index >= selected.index;
   const inHint = (p: Placed) => !!hint && sameLoc(p.loc, hint.from) && p.index >= pileLen(p.loc) - hint.count;
   const radius = L.cw * 0.07;
+  // Keep the cards in the same DOM order whatever pile they are in (stacking comes from z-index).
+  // If React had to move a card's element, the browser would drop its slide animation.
+  const renderOrder = useMemo(() => [...L.cards].sort((a, b) => (a.card.id ?? 0) - (b.card.id ?? 0) || a.z - b.z), [L]);
 
   return (
     <div ref={box} className={`${styles.table} felt`}
@@ -268,7 +271,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
           {s.label}
         </div>
       ))}
-      {L.cards.map((p) => {
+      {renderOrder.map((p) => {
         const dragging = inDrag(p);
         const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', anim.flip.has(p.key) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
