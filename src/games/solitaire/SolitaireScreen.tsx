@@ -200,6 +200,9 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
         <button className={styles.button} onClick={() => start(game.mode)} title="New game (F2)">
           New game
         </button>
+        <button className={styles.button} onClick={() => start(game.mode, seed)} disabled={game.moves === 0} title="Play this same deal again from the start">
+          Restart
+        </button>
         {variant === 'freecell' && (
           <button className={styles.button} onClick={() => setAskDeal(true)} title="Choose a game number">
             Game #{seed}

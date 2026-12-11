@@ -9,7 +9,7 @@ const CONTROLS = (
     <li><b>Move cards</b> by dragging them, or click a card and then click where it should go. Click empty table to cancel.</li>
     <li><b>Double-click</b> a card to send it to the best place (in FreeCell, to a free cell). You can change this in Options.</li>
     <li><b>Hold the right mouse button</b> on a card to see it in full. In FreeCell and Solitaire, right-clicking the last card of a pile plays it like a double-click.</li>
-    <li><b>Ctrl+Z</b> undo · <b>H</b> hint · <b>F2</b> new game · <b>F1</b> this help · <b>Esc</b> back to the games.</li>
+    <li><b>Restart</b> replays the same deal from the start. <b>Ctrl+Z</b> undo · <b>H</b> hint · <b>F2</b> new game · <b>F1</b> this help · <b>Esc</b> back to the games.</li>
     <li>Click while cards are moving to skip the animation.</li>
   </ul>
 );
