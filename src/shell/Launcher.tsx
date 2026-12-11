@@ -2,15 +2,20 @@ import { useDeck } from '../cards/DeckContext';
 import { GAMES, type GameId } from '../games/registry';
 import styles from './Launcher.module.css';
 
-export function Launcher({ onOpen, onDecks }: { onOpen(id: GameId): void; onDecks(): void }) {
+export function Launcher({ onOpen, onDecks, onOptions }: { onOpen(id: GameId): void; onDecks(): void; onOptions(): void }) {
   const deck = useDeck();
   return (
     <div className={styles.home}>
       <header className={styles.header}>
         <h1>Card Games</h1>
-        <button className={styles.decks} onClick={onDecks}>
-          <img src={deck.backSrc} alt="" /> Card decks
-        </button>
+        <div className={styles.buttons}>
+          <button className={styles.decks} onClick={onDecks}>
+            <img src={deck.backSrc} alt="" /> Card decks
+          </button>
+          <button className={styles.decks} onClick={onOptions}>
+            <span className={styles.gear} aria-hidden>⚙</span> Options
+          </button>
+        </div>
       </header>
       <main className={styles.grid}>
         {GAMES.map((g) => (

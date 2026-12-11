@@ -9,7 +9,7 @@
   --slot-line: rgb(255 255 255 / 0.35); --slot-fill: rgb(0 0 0 / 0.08);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme="system"] {
     --accent: #4cc2ff; --accent-hover: #62cdff; --on-accent: #002033;
     --text: #f3f3f3; --muted: #a8adb4;
     --bg: #202020; --surface: #2b2b2b; --control: #ffffff0f; --hover: #ffffff14;
@@ -17,6 +17,21 @@
     --felt-1: #17573a; --felt-2: #0b3324;
   }
 }
+:root[data-theme="dark"] {
+    --accent: #4cc2ff; --accent-hover: #62cdff; --on-accent: #002033;
+    --text: #f3f3f3; --muted: #a8adb4;
+    --bg: #202020; --surface: #2b2b2b; --control: #ffffff0f; --hover: #ffffff14;
+    --bar: rgb(32 32 32 / 0.7); --line: #ffffff17;
+    --felt-1: #17573a; --felt-2: #0b3324;
+  }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Table colours chosen in Options (green is the default above). */
+:root[data-table="blue"] { --felt-1: #1d5f9e; --felt-2: #0f3d6b; }
+:root[data-table="red"] { --felt-1: #8c2a2a; --felt-2: #5c1717; }
+:root[data-table="charcoal"] { --felt-1: #3d434b; --felt-2: #22262b; }
+
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); overflow: hidden; }
 .felt { background: radial-gradient(ellipse at 50% 20%, var(--felt-1), var(--felt-2)); }

@@ -31,3 +31,5 @@
 .text h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .text p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
 .badge { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--hover); color: var(--muted); }
+.buttons { display: flex; gap: 8px; }
+.gear { font-size: 20px; line-height: 28px; width: 20px; text-align: center; }

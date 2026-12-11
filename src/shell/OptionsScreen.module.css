@@ -1,0 +1,32 @@
+.body { flex: 1; overflow: auto; padding: 24px 40px 40px; display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 20px; }
+.card h2 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 14px 0 4px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.card h2 + .row { border-top: 0; }
+.label { font-size: 15px; }
+.help { font-size: 13px; color: var(--muted); margin-top: 2px; max-width: 46ch; }
+.control { flex-shrink: 0; }
+
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--control); }
+.segmented button {
+  font: inherit; font-size: 14px; color: var(--text); background: transparent;
+  border: 0; border-radius: 6px; padding: 5px 14px; cursor: pointer;
+}
+.segmented button:hover { background: var(--hover); }
+.segmented button.on { background: var(--accent); color: var(--on-accent); }
+
+.toggle {
+  width: 42px; height: 22px; border-radius: 11px; border: 1px solid var(--muted);
+  background: transparent; position: relative; cursor: pointer; padding: 0;
+}
+.toggle span {
+  position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--muted); transition: left 150ms ease;
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle.on span { left: 23px; background: var(--on-accent); }
+
+.slider { width: 200px; accent-color: var(--accent); }
+.swatches { display: flex; gap: 10px; }
+.swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2); }
+.swatch.on { outline: 2px solid var(--accent); outline-offset: 2px; }

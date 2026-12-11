@@ -16,7 +16,7 @@ Built with [Tauri 2](https://tauri.app), React and TypeScript.
 | Hearts | Not started. |
 
 Controls: drag cards, or click a card to select it and then click where it should go. Double-click sends a FreeCell card to a free cell (other games: to the best place). Hold the right mouse button on a card to see it in full. Ctrl+Z undo, F2 new game,
-H hint, Esc back to the game list. Games in progress are saved automatically.
+H hint, Esc back to the game list. Games in progress are saved automatically. The Options screen sets animation speed, sound, theme, table colour and click behaviour.
 
 ## Develop
 

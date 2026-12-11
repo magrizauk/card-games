@@ -4,8 +4,10 @@ import type { GameId } from './games/registry';
 import { SolitaireScreen } from './games/solitaire/SolitaireScreen';
 import { DecksScreen } from './shell/DecksScreen';
 import { Launcher } from './shell/Launcher';
+import { OptionsScreen } from './shell/OptionsScreen';
+import { SettingsProvider } from './settings/Settings';
 
-type Screen = { name: 'home' } | { name: 'game'; id: GameId } | { name: 'decks' };
+type Screen = { name: 'home' } | { name: 'game'; id: GameId } | { name: 'decks' } | { name: 'options' };
 
 function Screens() {
   const deck = useDeck();
@@ -13,14 +15,17 @@ function Screens() {
   const home = () => setScreen({ name: 'home' });
   if (!deck.ready) return null;
   if (screen.name === 'decks') return <DecksScreen onExit={home} />;
+  if (screen.name === 'options') return <OptionsScreen onExit={home} />;
   if (screen.name === 'game' && screen.id !== 'hearts') return <SolitaireScreen key={screen.id} variant={screen.id} onExit={home} />;
-  return <Launcher onOpen={(id) => setScreen({ name: 'game', id })} onDecks={() => setScreen({ name: 'decks' })} />;
+  return <Launcher onOpen={(id) => setScreen({ name: 'game', id })} onDecks={() => setScreen({ name: 'decks' })} onOptions={() => setScreen({ name: 'options' })} />;
 }
 
 export default function App() {
   return (
-    <DeckProvider>
-      <Screens />
-    </DeckProvider>
+    <SettingsProvider>
+      <DeckProvider>
+        <Screens />
+      </DeckProvider>
+    </SettingsProvider>
   );
 }

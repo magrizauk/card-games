@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDeck } from '../../cards/DeckContext';
+import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { cardName } from '../../cards/types';
 import { bestMoveFrom, type Game, movableCount, playMove, sameLoc } from './logic/game';
 import type { Loc, Move } from './logic/types';
 import { layout, type Layout, type Placed, type Slot } from './layout';
 
-/** Keep in step with --move-ms in SolitaireTable.module.css. */
-const MOVE_MS = 280;
-const DEAL_STAGGER = 70;
+/** Normal-speed timings; Options scales them (see ANIMATION_SCALE). */
+const BASE_MOVE_MS = 280;
+const BASE_DEAL_STAGGER = 70;
 import styles from './SolitaireTable.module.css';
 
 type Drag = { from: Loc; index: number; count: number; px: number; py: number; dx: number; dy: number; moved: boolean };
@@ -23,6 +24,10 @@ const isStock = (loc: Loc) => loc.pile === 'waste' && loc.index === -1;
 
 export function SolitaireTable({ game, onPlay, hint }: Props) {
   const deck = useDeck();
+  const { settings } = useSettings();
+  const speed = ANIMATION_SCALE[settings.animation];
+  const MOVE_MS = BASE_MOVE_MS * speed;
+  const DEAL_STAGGER = BASE_DEAL_STAGGER * speed;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 900, h: 600 });
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -66,7 +71,7 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
       else other = true;
     }
     // Cards going home one after another; after the player's own move when that went elsewhere.
-    const step = game.state.variant === 'spider' ? 35 : 110;
+    const step = (game.state.variant === 'spider' ? 35 : 110) * speed;
     for (const [k, v] of delay) if (!isStock(before.get(k)!.loc)) delay.set(k, (other ? MOVE_MS * 0.6 : 0) + v * step);
     // A deal cannot be repeated until its cards have landed (stops accidental double deals).
     if (dealt) busyUntil.current = performance.now() + DEAL_STAGGER * dealt + MOVE_MS;
@@ -178,7 +183,10 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     if (!d.moved) {
       // Click to select, click the destination to move (as in the classic Windows games).
       if (selected) clickTarget(d.from);
-      else setSelected({ from: d.from, index: d.index, count: d.count });
+      else if (settings.clickToMove === 'auto') {
+        const m = bestMoveFrom(game.state, d.from, d.count);
+        if (!m || !tryMove(m)) flash(`${d.from.pile}${d.from.index}`);
+      } else setSelected({ from: d.from, index: d.index, count: d.count });
       return;
     }
     setSelected(null);
@@ -191,7 +199,8 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
     setSelected(null);
     const count = pileLen(p.loc) - p.index;
     if (!p.card.up || isStock(p.loc) || count > movableCount(game.state, p.loc)) return;
-    if (game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
+    if (settings.clickToMove === 'auto') return; // each click already moved the card
+    if (settings.doubleClickToCell && game.state.variant === 'freecell' && p.loc.pile === 'tableau' && count === 1) {
       const free = game.state.cells.findIndex((c) => c === null);
       if (free >= 0 && tryMove({ kind: 'move', from: p.loc, to: { pile: 'cell', index: free }, count: 1 })) return;
     }
@@ -225,7 +234,8 @@ export function SolitaireTable({ game, onPlay, hint }: Props) {
   const radius = L.cw * 0.07;
 
   return (
-    <div ref={box} className={`${styles.table} felt`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
+    <div ref={box} className={`${styles.table} felt`}
+      style={{ '--move-ms': `${MOVE_MS}ms`, '--flip-ms': `${260 * speed}ms` } as React.CSSProperties} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}
       onPointerLeave={() => setPeek(null)}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
