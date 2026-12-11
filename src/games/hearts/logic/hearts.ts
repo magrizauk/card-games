@@ -156,6 +156,18 @@ export function legalPlays(s: HeartsState, seat: Seat): Card[] {
   return hand;
 }
 
+/**
+ * True when the seat is on lead and must win every remaining trick, whatever the others play:
+ * each of its cards beats every card of the same suit still in another hand (Hearts has no trumps).
+ */
+export function canClaimRest(s: HeartsState, seat: Seat): boolean {
+  if (s.phase !== 'playing' || s.turn !== seat || s.trick.length !== 0) return false;
+  const mine = s.hands[seat]!;
+  if (mine.length < 2) return false;
+  const others = s.hands.filter((_, i) => i !== seat).flat();
+  return mine.every((c) => others.every((o) => o.suit !== c.suit || rankValue(o) < rankValue(c)));
+}
+
 const SUIT_NAMES = { C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' } as const;
 
 /** Why a card can't be played right now, for the player's message. Null when it can. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { autoplayHand, choosePassCards, choosePlay } from './ai';
 import {
   type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, legalPlays, newGame, nextHand,
-  passTarget, playCard, points, type Seat, SEATS, sortHand, whyIllegal,
+  passTarget, playCard, points, type Seat, SEATS, sortHand, whyIllegal, canClaimRest,
 } from './hearts';
 
 const c = (code: string): Card => ({ rank: code.slice(0, -1) as Card['rank'], suit: code.slice(-1) as Card['suit'] });
@@ -76,6 +76,15 @@ describe('Hearts rules', () => {
     const first: HeartsState = { ...s, trickNo: 0, hands: [[c('AH'), c('4S')], [], [], []] };
     expect(whyIllegal(first, 0, c('AH'))).toMatch(/no clubs, but hearts .* first trick/);
     expect(whyIllegal(first, 0, c('4S'))).toBeNull();
+  });
+
+  it('lets you claim the rest only when every remaining trick is certainly yours', () => {
+    const base = passAll(newGame(5));
+    const s: HeartsState = { ...base, phase: 'playing', trickNo: 10, leader: 0, turn: 0, trick: [], heartsBroken: true,
+      hands: [[c('AH'), c('KH'), c('7H')], [c('2H'), c('3C'), c('4D')], [c('5H'), c('6S'), c('2D')], [c('6H'), c('3S'), c('5D')]] };
+    expect(canClaimRest(s, 0)).toBe(true);
+    expect(canClaimRest({ ...s, hands: [s.hands[0]!, [c('8H'), c('3C'), c('4D')], s.hands[2]!, s.hands[3]!] }, 0)).toBe(false);
+    expect(canClaimRest({ ...s, turn: 1 }, 0)).toBe(false);
   });
 
   it('scores shooting the moon as 26 to everyone else', () => {

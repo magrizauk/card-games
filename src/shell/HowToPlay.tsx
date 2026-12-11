@@ -110,6 +110,7 @@ const HELP: Record<HelpGame, { title: string; body: ReactNode }> = {
         <h3>Tips</h3>
         <ul>
           <li>Pass the Q♠, A♠ and K♠ unless you have plenty of low spades to protect them, and high hearts.</li>
+          <li>When every trick left is certainly yours, right-click the table (or press <b>Play them out</b>) to finish the hand quickly.</li>
           <li>Try to run out of a suit: then you can dump hearts and the Q♠ when it's led.</li>
           <li>Play just under the winning card to avoid taking tricks with points.</li>
         </ul>

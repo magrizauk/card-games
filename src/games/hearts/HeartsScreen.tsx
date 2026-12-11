@@ -8,8 +8,8 @@ import { HowToPlay } from '../../shell/HowToPlay';
 import screen from '../../shell/Screen.module.css';
 import { choosePassCards, choosePlay } from './logic/ai';
 import {
-  type Card, choosePass, collectTrick, completePass, handPoints, type HeartsState, newGame, nextHand,
-  passTarget, playCard, sameCard, type Seat, SEATS, whyIllegal, winners, cardKey,
+  type Card, choosePass, collectTrick, completePass, canClaimRest, handPoints, type HeartsState, legalPlays, newGame, nextHand,
+  passTarget, playCard, sameCard, type Seat, SEATS, value, whyIllegal, winners, cardKey,
 } from './logic/hearts';
 import { heartsLayout } from './layout';
 import { recordHeartsGame, recordHeartsHand } from '../../settings/stats';
@@ -40,6 +40,7 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const [showScores, setShowScores] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const [refused, setRefused] = useState<{ key: string; why: string; n: number } | null>(null);
   const refusedTimer = useRef<number | undefined>(undefined);
   useEffect(() => setRefused(null), [s]);
@@ -107,16 +108,33 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
       return;
     }
     if (s.phase === 'playing' && s.turn !== 0) {
-      const t = window.setTimeout(() => setS((x) => (x === s ? playCard(s, s.turn, choosePlay(s, s.turn)) : x)), Math.max(250, 600 * speed));
+      const t = window.setTimeout(() => setS((x) => (x === s ? playCard(s, s.turn, choosePlay(s, s.turn)) : x)), Math.max(claiming ? 120 : 250, 600 * speed * (claiming ? 0.4 : 1)));
       return () => window.clearTimeout(t);
     }
     if (s.phase === 'trickDone') {
-      const t = window.setTimeout(() => setS((x) => (x === s ? collectTrick(s) : x)), Math.max(500, 1000 * speed));
+      const t = window.setTimeout(() => setS((x) => (x === s ? collectTrick(s) : x)), Math.max(claiming ? 250 : 500, 1000 * speed * (claiming ? 0.45 : 1)));
       return () => window.clearTimeout(t);
     }
-  }, [s, speed]);
+  }, [s, speed, claiming]);
 
   const myTurn = s.phase === 'playing' && s.turn === 0;
+  // Claiming the rest: every remaining trick is certainly yours, so the game plays your cards for you.
+  const canClaim = useMemo(() => canClaimRest(s, 0), [s]);
+  useEffect(() => {
+    if (s.phase !== 'playing' && s.phase !== 'trickDone') setClaiming(false);
+  }, [s.phase]);
+  useEffect(() => {
+    if (!claiming || !myTurn) return;
+    const t = window.setTimeout(() => {
+      const options = legalPlays(s, 0);
+      const best = options.reduce((a, b) => (value(b) > value(a) ? b : a));
+      setS((x) => (x === s ? playCard(s, 0, best) : x));
+    }, Math.max(120, 240 * speed));
+    return () => window.clearTimeout(t);
+  }, [claiming, myTurn, s, speed]);
+  const claim = () => {
+    if (canClaim) setClaiming(true);
+  };
   const passing = s.phase === 'passing';
   const raised = passing ? picked : s.trickNo === 0 && s.trick.length === 0 ? s.received : [];
   const L = useMemo(() => heartsLayout(s, size.w, size.h, deck.ratio, raised), [s, size, deck.ratio, raised]);
@@ -186,6 +204,8 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
     if (s.phase === 'trickDone') return s.trickWinner === 0 ? 'You take the trick.' : `${PLAYER_NAMES[s.trickWinner!]} takes the trick.`;
     if (myTurn) {
       if (s.trickNo === 0 && s.trick.length === 0) return 'You have the 2♣. Play it to start.';
+      if (claiming) return 'Playing out your winning cards…';
+      if (canClaim) return 'Your lead. Every trick left is yours: right-click to play them out.';
       return s.trick.length === 0 ? 'Your lead.' : 'Your turn.';
     }
     if (s.phase === 'playing') return `${PLAYER_NAMES[s.turn]} is thinking…`;
@@ -215,7 +235,10 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
         </span>
       </TopBar>
 
-      <div ref={box} className={`${styles.table} felt`} onContextMenu={(e) => e.preventDefault()} style={{ '--move-ms': `${moveMs}ms` } as React.CSSProperties}>
+      <div ref={box} className={`${styles.table} felt`} onContextMenu={(e) => {
+          e.preventDefault();
+          claim();
+        }} style={{ '--move-ms': `${moveMs}ms` } as React.CSSProperties}>
         {L.labels.map((a, seat) => (
           <div
             key={seat}
@@ -251,6 +274,11 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
 
         <div className={styles.status} style={{ top: L.statusY }}>
           {refused ? <span className={styles.refused}>{refused.why}</span> : status}
+          {canClaim && !claiming && (
+            <button className={screen.button} onClick={claim}>
+              Play them out
+            </button>
+          )}
           {passing && (
             <button className={`${screen.button} ${screen.primary}`} disabled={picked.length !== 3} onClick={pass}>
               Pass {s.passDir === 'across' ? 'across' : s.passDir}
