@@ -186,8 +186,8 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
       const free = game.state.cells.findIndex((c) => c === null);
       if (free >= 0) to = { pile: 'cell', index: free };
     }
-    for (let n = count; n >= 1; n--) if (tryMove({ kind: 'move', from, to, count: n })) return true;
-    return false;
+    // Exactly the cards picked up (from the card chosen down): never a smaller part of them.
+    return tryMove({ kind: 'move', from, to, count });
   };
 
   /** Second click of a click-to-move: send the selected cards to this pile. */
