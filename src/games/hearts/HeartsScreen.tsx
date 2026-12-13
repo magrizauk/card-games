@@ -4,6 +4,7 @@ import { cardName } from '../../cards/types';
 import { ANIMATION_SCALE, useSettings } from '../../settings/Settings';
 import { TopBar } from '../../shell/TopBar';
 import { playSound } from '../../sound/sound';
+import { Celebration } from '../../shell/Celebration';
 import { HowToPlay } from '../../shell/HowToPlay';
 import screen from '../../shell/Screen.module.css';
 import { choosePassCards, choosePlay } from './logic/ai';
@@ -41,6 +42,7 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   const [showStats, setShowStats] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [claiming, setClaiming] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
   const [refused, setRefused] = useState<{ key: string; why: string; n: number } | null>(null);
   const refusedTimer = useRef<number | undefined>(undefined);
   useEffect(() => setRefused(null), [s]);
@@ -91,7 +93,10 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
   }, [s, moveMs]);
   useEffect(() => {
     if (!sheetReady) return;
-    if (s.phase === 'gameOver' && winners(s).includes(0)) playSound('win');
+    if (s.phase === 'gameOver' && winners(s).includes(0)) {
+      playSound('win');
+      if (settings.animation !== 'off') setCelebrate(true);
+    }
     else if (handPoints(s.taken).moon !== null) playSound('moon');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetReady]);
@@ -286,6 +291,8 @@ export function HeartsScreen({ onExit }: { onExit(): void }) {
           )}
         </div>
       </div>
+
+      {celebrate && <Celebration kind="hearts" speed={speed} onDone={() => setCelebrate(false)} />}
 
       {showHelp && <HowToPlay game="hearts" onClose={() => setShowHelp(false)} />}
 

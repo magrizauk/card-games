@@ -9,11 +9,13 @@ import { withIds } from './layout';
 import { SolitaireTable } from './SolitaireTable';
 import { TopBar } from '../../shell/TopBar';
 import { playSound } from '../../sound/sound';
+import { Celebration, type CelebrationKind } from '../../shell/Celebration';
 import { HowToPlay } from '../../shell/HowToPlay';
 import { recordSolitaire } from '../../settings/stats';
 import { StatsPanel } from '../../shell/StatsPanel';
 import styles from '../../shell/Screen.module.css';
 
+const CELEBRATION: Record<Variant, CelebrationKind> = { klondike: 'cascade', freecell: 'spiral', spider: 'fireworks' };
 const SAVE = (v: Variant) => `card-games.save.${v}`;
 const MODE = (v: Variant) => `card-games.mode.${v}`;
 
@@ -80,15 +82,20 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
   }, []);
   const [showWin, setShowWin] = useState(false);
   const winShown = useRef(false);
+  const [celebrating, setCelebrating] = useState(false);
   useEffect(() => {
     if (!won) {
       winShown.current = false;
+      setCelebrating(false);
       return setShowWin(false);
     }
     const t = window.setTimeout(() => {
-      if (!winShown.current) playSound('win');
+      if (winShown.current) return;
       winShown.current = true;
-      setShowWin(true);
+      playSound('win');
+      // The celebration first (unless animations are off), then the message.
+      if (settings.animation === 'off') setShowWin(true);
+      else setCelebrating(true);
     }, animMs.current + 250);
     return () => window.clearTimeout(t);
   }, [won, animTick]);
@@ -263,6 +270,18 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
       </TopBar>
 
       <SolitaireTable game={game} onPlay={play} hint={hint} onAnimating={onAnimating} />
+
+      {won && celebrating && (
+        <Celebration
+          kind={CELEBRATION[variant]}
+          speed={ANIMATION_SCALE[settings.animation]}
+          suits={game.state.foundations.map((f) => f[f.length - 1]?.suit ?? 'S').slice(0, 4)}
+          onDone={() => {
+            setCelebrating(false);
+            setShowWin(true);
+          }}
+        />
+      )}
 
       {won && showWin && (
         <div className={styles.overlay}>
