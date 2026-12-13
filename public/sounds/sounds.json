@@ -56,11 +56,16 @@
   "moon": [
     "chips-handle-5.ogg"
   ],
+  "knock": [
+    "card-shove-1.ogg",
+    "card-shove-2.ogg"
+  ],
   "gain": {
     "deal": 0.7,
     "invalid": 0.4,
     "stuck": 0.6,
     "home": 0.8,
-    "trick": 0.8
+    "trick": 0.8,
+    "knock": 1.0
   }
 }

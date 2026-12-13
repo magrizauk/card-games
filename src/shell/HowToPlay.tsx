@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import screen from './Screen.module.css';
 import styles from './HowToPlay.module.css';
 
-export type HelpGame = 'freecell' | 'spider' | 'klondike' | 'hearts';
+export type HelpGame = 'freecell' | 'spider' | 'klondike' | 'hearts' | 'whist';
 
 const CONTROLS = (
   <ul>
@@ -122,6 +122,53 @@ const HELP: Record<HelpGame, { title: string; body: ReactNode }> = {
       </>
     ),
   },
+  whist: {
+    title: 'Nomination Whist',
+    body: (
+      <>
+        <h3>Goal</h3>
+        <p>
+          Before each hand, say how many tricks you will take. Take <b>exactly</b> that many to score. The highest score after the last hand wins.
+        </p>
+        <h3>The hands</h3>
+        <ul>
+          <li>The first hand has 1 card each, the next 2, and so on up to 7, then back down to 1.</li>
+          <li>Before each deal the pack is <b>cut for trumps</b>: the suit of the cut card is trumps for that hand.</li>
+          <li>In <b>Knock-knock</b> there are three 7-card hands at the top: a normal one, one with <b>no trumps</b>, and a <b>blind</b> one where everyone bids before the cards are dealt.</li>
+          <li>The deal moves one seat to the left each hand. The player to the dealer's left bids first and leads the first trick.</li>
+        </ul>
+        <h3>Bidding</h3>
+        <ul>
+          <li><b>Knock-knock:</b> everyone bids at once. Knock three times on the table, then show your bid on your fingers. Nobody knows anyone else's bid until then.</li>
+          <li><b>Misère:</b> bids go round the table in turn, so you know what everyone before you has bid. Bidding nothing is <b>misère</b>.</li>
+          <li>If the bids add up to more than the tricks there are, everyone is fighting for tricks. If they add up to less, there are tricks to spare.</li>
+        </ul>
+        <h3>Playing</h3>
+        <ul>
+          <li>You must <b>follow suit</b> if you can; if not, play anything, including a trump.</li>
+          <li>The highest trump wins the trick; with no trump in it, the highest card of the suit led wins. Aces are high.</li>
+          <li>The winner of each trick leads the next.</li>
+        </ul>
+        <h3>Scoring (as set in New game)</h3>
+        <ul>
+          <li>Make your bid exactly: <b>5 points a trick</b> you bid.</li>
+          <li>Make a misère (bid nothing, take nothing): <b>5 points for each card</b> in the hand, so 5 with one card and 35 with seven.</li>
+          <li>Miss your bid: <b>lose 5 points</b> for every trick over or under, and score nothing for the tricks you took.</li>
+        </ul>
+        <h3>Tips</h3>
+        <ul>
+          <li>With seven players, most people take no tricks in the small hands: misère is often the safe bid.</li>
+          <li>Once you have your tricks, play under the winning card to keep out of trouble.</li>
+          <li>Watch the bids: if there are tricks to spare, someone will be stuck with them.</li>
+        </ul>
+        <h3>Controls</h3>
+        <ul>
+          <li>Pick your bid from the buttons above your hand, then click a card to play it.</li>
+          <li><b>Scores</b> shows every hand so far. <b>F2</b> new game · <b>F1</b> this help · <b>Esc</b> back to the games.</li>
+        </ul>
+      </>
+    ),
+  },
 };
 
 export function HowToPlay({ game, onClose }: { game: HelpGame; onClose(): void }) {
@@ -132,7 +179,7 @@ export function HowToPlay({ game, onClose }: { game: HelpGame; onClose(): void }
         <h2>How to play {h.title}</h2>
         <div className={styles.body}>
           {h.body}
-          {game !== 'hearts' && (
+          {game !== 'hearts' && game !== 'whist' && (
             <>
               <h3>Controls</h3>
               {CONTROLS}

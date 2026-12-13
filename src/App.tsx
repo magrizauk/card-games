@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DeckProvider, useDeck } from './cards/DeckContext';
 import type { GameId } from './games/registry';
 import { HeartsScreen } from './games/hearts/HeartsScreen';
+import { WhistScreen } from './games/whist/WhistScreen';
 import { SolitaireScreen } from './games/solitaire/SolitaireScreen';
 import { DecksScreen } from './shell/DecksScreen';
 import { Launcher } from './shell/Launcher';
@@ -22,7 +23,8 @@ function Screens() {
   if (screen.name === 'stats') return <StatsScreen onExit={home} />;
   if (screen.name === 'about') return <AboutScreen onExit={home} />;
   if (screen.name === 'game' && screen.id === 'hearts') return <HeartsScreen onExit={home} />;
-  if (screen.name === 'game' && screen.id !== 'hearts') return <SolitaireScreen key={screen.id} variant={screen.id} onExit={home} />;
+  if (screen.name === 'game' && screen.id === 'whist') return <WhistScreen onExit={home} />;
+  if (screen.name === 'game' && screen.id !== 'hearts' && screen.id !== 'whist') return <SolitaireScreen key={screen.id} variant={screen.id} onExit={home} />;
   return <Launcher onOpen={(id) => setScreen({ name: 'game', id })} onDecks={() => setScreen({ name: 'decks' })} onOptions={() => setScreen({ name: 'options' })} onStats={() => setScreen({ name: 'stats' })} onAbout={() => setScreen({ name: 'about' })} />;
 }
 

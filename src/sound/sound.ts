@@ -17,7 +17,8 @@ export type SoundName =
   | 'win' // the game is won
   | 'trick' // Hearts: a trick is gathered
   | 'queen' // Hearts: the Q♠ is played
-  | 'moon'; // Hearts: someone shoots the moon
+  | 'moon' // Hearts: someone shoots the moon
+  | 'knock'; // Nomination Whist: a knock on the table before the bids are shown
 
 type Manifest = Partial<Record<SoundName, string[]>> & { gain?: Partial<Record<SoundName, number>> };
 

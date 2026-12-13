@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { getHeartsStats, getSolitaireStats, resetStats } from '../settings/stats';
+import { getHeartsStats, getSolitaireStats, getWhistStats, resetStats } from '../settings/stats';
 import screen from './Screen.module.css';
 import styles from './StatsPanel.module.css';
 
-export type StatsGame = 'freecell' | 'spider' | 'klondike' | 'hearts';
+export type StatsGame = 'freecell' | 'spider' | 'klondike' | 'hearts' | 'whist';
 
 const GAMES: { id: StatsGame; name: string; modes?: { id: string; name: string }[] }[] = [
   { id: 'freecell', name: 'FreeCell', modes: [{ id: 'freecell', name: 'FreeCell' }] },
   { id: 'spider', name: 'Spider', modes: [{ id: 'spider1', name: '1 suit' }, { id: 'spider2', name: '2 suits' }, { id: 'spider4', name: '4 suits' }] },
   { id: 'klondike', name: 'Solitaire', modes: [{ id: 'klondike1', name: 'Draw 1' }, { id: 'klondike3', name: 'Draw 3' }] },
   { id: 'hearts', name: 'Hearts' },
+  { id: 'whist', name: 'Nomination Whist' },
 ];
 
 const pct = (won: number, played: number) => (played ? `${Math.round((won / played) * 100)}%` : '–');
@@ -50,6 +51,18 @@ export function StatsPanel({ initial = 'freecell', fixed = false }: { initial?: 
       ['Best final score', h.bestScore === null ? '–' : String(h.bestScore)],
       ['Average points a hand', h.hands ? (h.points / h.hands).toFixed(1) : '–'],
       ['Moons shot', String(h.moons)],
+    ];
+  } else if (game === 'whist') {
+    const w = getWhistStats();
+    tiles = [
+      ['Games played', String(w.played)],
+      ['Games won', String(w.won)],
+      ['Win rate', pct(w.won, w.played)],
+      ['Current streak', streak(w.streak)],
+      ['Longest winning streak', String(w.bestStreak)],
+      ['Best final score', w.bestScore === null ? '–' : String(w.bestScore)],
+      ['Bids made', pct(w.bidsMade, w.hands)],
+      ['Misères made', String(w.miseres)],
     ];
   } else {
     const s = getSolitaireStats(mode);
@@ -98,7 +111,7 @@ export function StatsPanel({ initial = 'freecell', fixed = false }: { initial?: 
           <>
             <span>Reset {info.name}{info.modes && info.modes.length > 1 ? ` (${info.modes.find((m) => m.id === mode)?.name})` : ''} statistics?</span>
             <button className={screen.button} onClick={() => setConfirm(false)}>Cancel</button>
-            <button className={`${screen.button} ${screen.primary}`} onClick={() => { resetStats(game === 'hearts' ? 'hearts' : [mode]); setConfirm(false); }}>Reset</button>
+            <button className={`${screen.button} ${screen.primary}`} onClick={() => { resetStats(game === 'hearts' || game === 'whist' ? game : [mode]); setConfirm(false); }}>Reset</button>
           </>
         ) : (
           <button className={screen.button} onClick={() => setConfirm(true)}>Reset statistics</button>

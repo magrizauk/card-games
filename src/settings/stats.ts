@@ -26,18 +26,31 @@ export type HeartsStats = {
   bestScore: number | null; // lowest final score
 };
 
-type All = { solitaire: Record<string, SolitaireStats>; hearts: HeartsStats };
+export type WhistStats = {
+  played: number;
+  won: number;
+  streak: number;
+  bestStreak: number;
+  worstStreak: number;
+  hands: number;
+  bidsMade: number; // hands where you took exactly what you bid
+  miseres: number; // misère bids made
+  bestScore: number | null; // highest final score
+};
+
+type All = { solitaire: Record<string, SolitaireStats>; hearts: HeartsStats; whist: WhistStats };
 
 const KEY = 'card-games.stats';
 const EMPTY_SOLITAIRE: SolitaireStats = { played: 0, won: 0, streak: 0, bestStreak: 0, worstStreak: 0, fastestMs: null, fewestMoves: null, totalWinMs: 0 };
 const EMPTY_HEARTS: HeartsStats = { played: 0, won: 0, streak: 0, bestStreak: 0, worstStreak: 0, hands: 0, points: 0, moons: 0, bestScore: null };
+const EMPTY_WHIST: WhistStats = { played: 0, won: 0, streak: 0, bestStreak: 0, worstStreak: 0, hands: 0, bidsMade: 0, miseres: 0, bestScore: null };
 
 function read(): All {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<All>;
-    return { solitaire: raw.solitaire ?? {}, hearts: { ...EMPTY_HEARTS, ...raw.hearts } };
+    return { solitaire: raw.solitaire ?? {}, hearts: { ...EMPTY_HEARTS, ...raw.hearts }, whist: { ...EMPTY_WHIST, ...raw.whist } };
   } catch {
-    return { solitaire: {}, hearts: EMPTY_HEARTS };
+    return { solitaire: {}, hearts: EMPTY_HEARTS, whist: EMPTY_WHIST };
   }
 }
 const write = (a: All) => {
@@ -49,6 +62,27 @@ const nextStreak = (streak: number, won: boolean) => (won ? Math.max(streak, 0) 
 
 export const getSolitaireStats = (mode: string): SolitaireStats => ({ ...EMPTY_SOLITAIRE, ...read().solitaire[mode] });
 export const getHeartsStats = (): HeartsStats => read().hearts;
+export const getWhistStats = (): WhistStats => read().whist;
+
+export function recordWhistHand(made: boolean, misere: boolean) {
+  const all = read();
+  const w = all.whist;
+  all.whist = { ...w, hands: w.hands + 1, bidsMade: w.bidsMade + (made ? 1 : 0), miseres: w.miseres + (made && misere ? 1 : 0) };
+  write(all);
+}
+
+export function recordWhistGame(won: boolean, finalScore: number | null) {
+  const all = read();
+  const w = { ...all.whist };
+  w.played++;
+  if (won) w.won++;
+  w.streak = nextStreak(w.streak, won);
+  w.bestStreak = Math.max(w.bestStreak, w.streak);
+  w.worstStreak = Math.min(w.worstStreak, w.streak);
+  if (finalScore !== null) w.bestScore = w.bestScore === null ? finalScore : Math.max(w.bestScore, finalScore);
+  all.whist = w;
+  write(all);
+}
 
 export function recordSolitaire(mode: string, result: { won: boolean; ms?: number; moves?: number }) {
   const all = read();
@@ -88,9 +122,10 @@ export function recordHeartsGame(won: boolean, finalScore: number | null) {
   write(all);
 }
 
-export function resetStats(which: 'hearts' | string[]) {
+export function resetStats(which: 'hearts' | 'whist' | string[]) {
   const all = read();
   if (which === 'hearts') all.hearts = EMPTY_HEARTS;
+  else if (which === 'whist') all.whist = EMPTY_WHIST;
   else for (const m of which) delete all.solitaire[m];
   write(all);
 }
