@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Card Games",
-  "version": "0.1.0",
+  "version": "../package.json",
   "identifier": "com.cardgames.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -27,7 +27,6 @@
   "bundle": {
     "active": true,
     "targets": [
-      "msi",
       "nsis"
     ],
     "icon": [
@@ -39,6 +38,28 @@
     ],
     "license": "GPL-3.0-or-later",
     "category": "CardGame",
-    "shortDescription": "Spider, FreeCell, Hearts and more"
+    "shortDescription": "Spider, FreeCell, Solitaire, Hearts and Whist",
+    "publisher": "Card Games contributors",
+    "copyright": "Copyright © 2026 Card Games contributors. GPL-3.0-or-later.",
+    "homepage": "https://github.com/magrizauk/card-games",
+    "licenseFile": "../LICENSE",
+    "longDescription": "Spider, FreeCell, Solitaire, Hearts and Nomination Whist: the gameplay of the Windows 95/98 classics with a modern look.",
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "languages": [
+          "English"
+        ],
+        "compression": "lzma"
+      }
+    }
   }
 }

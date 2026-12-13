@@ -28,8 +28,34 @@ npm install
 npm run dev          # browser at http://localhost:1420
 npm run tauri dev    # desktop window
 npm test             # rules, layout and deck-pack tests
-npm run tauri build  # Windows installer (MSI and NSIS)
+npm run tauri build  # Windows installer
 ```
+
+## Release a new version
+
+On Windows, from the repo folder:
+
+```
+npm run release -- patch    # 0.1.0 -> 0.1.1, for fixes
+npm run release -- minor    # 0.1.0 -> 0.2.0, for new games or features
+npm run release             # rebuild the current version
+```
+
+This bumps the version (package.json is the single source; the About screen and the installer read it),
+runs the tests, builds the installer and copies it to `release/Card-Games-<version>-setup.exe`.
+
+The installer installs for the current user without needing admin rights, adds Start menu and optional
+desktop shortcuts, and installs WebView2 if it is missing. Running a newer installer over an older version
+upgrades in place and keeps settings, statistics, saved games and imported decks (they live in
+`%LOCALAPPDATA%\com.cardgames.app`, which the upgrade does not touch). Don't change `identifier` in
+`src-tauri/tauri.conf.json`, or installed copies would lose that data. Uninstalling also keeps it unless
+"Delete the application data" is ticked. Older installers refuse to replace a newer version.
+
+To publish on GitHub, commit the bump and push a tag (`git tag v0.1.1 && git push --follow-tags`): the
+Release workflow builds the installer and attaches it to a draft release for you to publish.
+
+The installer is not code-signed yet, so Windows SmartScreen shows "Windows protected your PC" the first
+time; choose More info > Run anyway. The installer's pictures are drawn by `npm run installer-art`.
 
 ## Layout
 

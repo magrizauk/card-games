@@ -1,0 +1,35 @@
+# Builds the Windows installer when a version tag (v1.2.3) is pushed and
+# attaches it to a draft GitHub Release, ready to publish.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Card Games __VERSION__
+          releaseBody: Download and run the setup file below. Installing over an earlier version keeps your settings, statistics and saved games.
+          releaseDraft: true
+          args: --bundles nsis
