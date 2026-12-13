@@ -265,10 +265,18 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
   // After a drop: put the cards where they were released, with no animation, then let them slide home.
   const cardEls = useRef(new Map<string, HTMLDivElement>());
   const dropStarts = useRef<Map<string, { x: number; y: number; z: number }> | null>(null);
+  // Dropped cards stay above the others while they slide home. Kept in state (not set on the
+  // element) so React always ends with each card's current stacking order.
+  const [lifted, setLifted] = useState<ReadonlySet<string>>(new Set());
+  const liftTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(liftTimer.current), []);
   useLayoutEffect(() => {
     const starts = dropStarts.current;
     if (!starts || drag) return;
     dropStarts.current = null;
+    setLifted(new Set(starts.keys()));
+    window.clearTimeout(liftTimer.current);
+    liftTimer.current = window.setTimeout(() => setLifted(new Set()), MOVE_MS + 50);
     for (const [key, start] of starts) {
       const el = cardEls.current.get(key);
       const target = L.cards.find((c) => c.key === key);
@@ -276,12 +284,10 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
       el.style.transition = 'none';
       el.style.left = `${start.x}px`;
       el.style.top = `${start.y}px`;
-      el.style.zIndex = String(start.z); // stay above the other cards while sliding
       void el.offsetWidth; // apply the start position before animating
       el.style.transition = '';
       el.style.left = `${target.x}px`;
       el.style.top = `${target.y}px`;
-      window.setTimeout(() => (el.style.zIndex = String(target.z)), MOVE_MS + 50);
     }
   });
 
@@ -384,7 +390,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
               top: p.y,
               width: L.cw,
               height: L.ch,
-              zIndex: dragging ? 1000 + p.z : peekState(p) === 'peek' ? 3000 : p.z,
+              zIndex: dragging || lifted.has(p.key) ? 1000 + p.z : peekState(p) === 'peek' ? 3000 : p.z,
               borderRadius: radius,
               transform: dragging ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined,
             }}
