@@ -43,8 +43,15 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
 
-.hint {
-  box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgb(0 0 0 / 0.3);
+/* Hint: the cards to move glow gold, then where they go. Gold reads on every table colour. */
+.hint, .hintTarget {
+  --hint: #ffc928;
+  animation: hint-glow 700ms ease-in-out 3 both;
+}
+.hintTarget { animation-delay: 350ms; }
+@keyframes hint-glow {
+  0%, 100% { box-shadow: 0 0 0 3px var(--hint), 0 0 10px 2px rgb(255 201 40 / 0.45); }
+  50% { box-shadow: 0 0 0 4px var(--hint), 0 0 26px 8px rgb(255 201 40 / 0.85); }
 }
 
 /* Selected by a click: the cards lift gently off the table. */
@@ -86,8 +93,10 @@
 }
 
 .hintSlot {
-  border-color: var(--accent);
+  border-color: #ffc928;
   border-style: solid;
+  border-width: 3px;
+  animation: hint-glow 700ms ease-in-out 350ms 3 both;
 }
 
 .shake {

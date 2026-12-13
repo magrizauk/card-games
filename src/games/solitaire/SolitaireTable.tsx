@@ -333,6 +333,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
   const peekState = (p: Placed): 'peek' | 'cover' | null =>
     !peek || !sameLoc(p.loc, peek.loc) || p.index < peek.index ? null : p.index === peek.index ? 'peek' : 'cover';
   const inSelected = (p: Placed) => !!selected && sameLoc(p.loc, selected.from) && p.index >= selected.index;
+  const isHintTarget = (p: Placed) => !!hint?.to && hint.to.pile !== 'foundation' && sameLoc(p.loc, hint.to) && p.index === pileLen(p.loc) - 1;
   const inHint = (p: Placed) => !!hint && sameLoc(p.loc, hint.from) && p.index >= pileLen(p.loc) - hint.count;
   const radius = L.cw * 0.07;
   // Keep the cards in the same DOM order whatever pile they are in (stacking comes from z-index).
@@ -362,7 +363,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
       ))}
       {renderOrder.map((p) => {
         const dragging = inDrag(p);
-        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', inSelected(p) ? styles.selected : '', anim.flip.has(p.key) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', isHintTarget(p) ? styles.hintTarget : '', inSelected(p) ? styles.selected : '', anim.flip.has(p.key) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
           .join(' ');
         return (

@@ -182,7 +182,7 @@ export function SolitaireScreen({ variant, onExit }: { variant: Variant; onExit(
     if (!m) return setHint(null);
     if (m.kind === 'stock') return setHint({ from: { pile: 'waste', index: -1 }, count: 1 });
     setHint({ from: m.from, count: m.count, to: m.to });
-    window.setTimeout(() => setHint(null), 1600);
+    window.setTimeout(() => setHint(null), 2500);
   };
 
   useEffect(() => {
