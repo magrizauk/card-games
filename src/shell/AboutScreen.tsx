@@ -75,7 +75,7 @@ export function AboutScreen({ onExit }: { onExit(): void }) {
           <div>
             <h2 className={styles.name}>Card Games</h2>
             <p className={styles.version}>Version {pkg.version}</p>
-            <p className={styles.blurb}>FreeCell, Spider, Solitaire and Hearts, played the way the classic Windows games did.</p>
+            <p className={styles.blurb}>FreeCell, Spider, Solitaire, Hearts and Nomination Whist.</p>
           </div>
         </section>
 
