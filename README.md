@@ -40,11 +40,12 @@ npm run tauri build  # Windows installer (MSI and NSIS)
 - `src/games/solitaire/` table layout, drag and drop, and the rules engine in `logic/`
 - `public/decks/` built-in deck packs
 - `scripts/split_vector_cards.py` rebuilds the card fronts from the Vector Playing Cards 3.2 face sheets
+- `scripts/split_vector_backs.py` rebuilds the patterned backs from the Vector Playing Cards 3.2 backs sheet
 
 ## Licences
 
 The app is GPL-3.0-or-later (see `LICENSE`). It includes:
 
 - Solitaire rules engine adapted from [ZoliQua/Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game), MIT (`LICENSES/Solitaire-Game-MIT.txt`).
-- Card fronts (Colour, Black and white, Greyscale, Inverted, Platinum): Vector Playing Cards 3.2, "Shiny Happy People" faces – https://totalnonsense.com/open-source-vector-playing-cards/ – Copyright 2011, 2021 – Chris Aguilar – conjurenation@gmail.com. Licensed under: LGPL 3.0 – https://www.gnu.org/licenses/lgpl-3.0.html (`LICENSES/Vector-Playing-Cards-LGPL-3.0.txt`). Jester Joker by John Merrill, coloured by Chris Aguilar. Split into one file per card by `scripts/split_vector_cards.py`.
+- Card fronts (Colour, Black and white, Greyscale, Inverted, Platinum) and the patterned backs in `public/decks/vector-backs`: Vector Playing Cards 3.2, "Shiny Happy People" faces and `PLAYING_CARD_BACKS.svg` – https://totalnonsense.com/open-source-vector-playing-cards/ – Copyright 2011, 2021 – Chris Aguilar – conjurenation@gmail.com. Licensed under: LGPL 3.0 – https://www.gnu.org/licenses/lgpl-3.0.html (`LICENSES/Vector-Playing-Cards-LGPL-3.0.txt`). Jester Joker by John Merrill, coloured by Chris Aguilar. Split into one file per card by `scripts/split_vector_cards.py`.
 - Card sounds from [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney, CC0 (`public/sounds/LICENSE-Kenney-Casino-Audio.txt`). Trimmed for snappier timing; which recording plays for what is set in `public/sounds/sounds.json`.

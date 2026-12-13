@@ -33,7 +33,7 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
 
 const CREDITS: { what: string; who: ReactNode; licence: string; file: string }[] = [
   {
-    what: 'Card faces',
+    what: 'Card faces and patterned backs',
     who: (
       <>
         <Link href="https://totalnonsense.com/open-source-vector-playing-cards/">Vector Playing Cards 3.2</Link>, Copyright 2011, 2021

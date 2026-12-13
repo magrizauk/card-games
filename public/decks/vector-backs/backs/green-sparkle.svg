@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="340.977 468.120 63.799 88.799" width="63.799" height="88.799"><defs><g transform="scale(1.28)" id="designBottom-6" />
+        <g transform="scale(1.28)" id="designTop-9">
+          <path style="fill:none;stroke:#ffffff;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M -13.416088,100 139.68516,-53.101245" id="path1579" />
+          <rect style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" id="rect1581" width="19.53125" height="19.53125" x="44.315952" y="-50.363415" transform="rotate(45)" />
+          <rect transform="rotate(45)" y="21.683264" x="57.985622" height="19.53125" width="19.53125" id="rect1583" style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" />
+          <rect style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.70964563;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" id="rect1585" width="11.71875" height="11.71875" x="101.19308" y="-19.078171" transform="rotate(45)" />
+          <rect transform="rotate(45)" y="-4.6365433" x="9.9444695" height="11.71875" width="11.71875" id="rect1587" style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.70964563;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" />
+        </g>
+        <pattern xlink:href="#pattern3708-888" id="pattern10432-747" patternTransform="matrix(0.06968883,0,0,0.06968883,-57.467617,3.618321)" />
+    <pattern patternTransform="matrix(0.06968883,0,0,0.06968883,424.07276,434.03785)" id="pattern23541-850" xlink:href="#pattern10432-747" />
+    <pattern patternUnits="userSpaceOnUse" width="128" height="128" patternTransform="matrix(0.26458333,0,0,0.26458333,-0.30238081,128.12024)" id="pattern3670-924">
+      <g clip-path="url(#patternClipPath-4)" id="g55198" style="display:inline;opacity:1">
+        <g id="g55144" transform="scale(1.28)" />
+        <g id="g55156" transform="scale(1.28)">
+          <path id="path55146" d="M -13.416088,100 139.68516,-53.101245" style="fill:none;stroke:#ffffff;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+          <rect transform="rotate(45)" y="-50.363415" x="44.315952" height="19.53125" width="19.53125" id="rect55148" style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" />
+          <rect style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.84940934;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" id="rect55150" width="19.53125" height="19.53125" x="57.985622" y="21.683264" transform="rotate(45)" />
+          <rect transform="rotate(45)" y="-19.078171" x="101.19308" height="11.71875" width="11.71875" id="rect55152" style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.70964563;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" />
+          <rect style="opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.70964563;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" id="rect55154" width="11.71875" height="11.71875" x="9.9444695" y="-4.6365433" transform="rotate(45)" />
+        </g>
+        <g id="g55176">
+          <use height="100%" width="100%" id="use55158" transform="translate(-128,-128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55160" transform="translate(0,-128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55162" transform="translate(128,-128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55164" transform="translate(-128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55166" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55168" transform="translate(128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55170" transform="translate(-128,128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use height="100%" width="100%" id="use55172" transform="translate(0,128)" xlink:href="#designBottom-6" y="0" x="0" />
+          <use transform="translate(128,128)" height="100%" width="100%" id="use55174" xlink:href="#designBottom-6" y="0" x="0" />
+        </g>
+        <g id="g55196">
+          <use height="100%" width="100%" id="use55178" transform="translate(-128,-128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55180" transform="translate(0,-128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55182" transform="translate(128,-128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55184" transform="translate(-128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55186" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55188" transform="translate(128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55190" transform="translate(-128,128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use height="100%" width="100%" id="use55192" transform="translate(0,128)" xlink:href="#designTop-9" y="0" x="0" />
+          <use transform="translate(128,128)" height="100%" width="100%" id="use55194" xlink:href="#designTop-9" y="0" x="0" />
+        </g>
+      </g>
+    </pattern>
+    <pattern xlink:href="#pattern3670-924" id="pattern3708-888" patternTransform="matrix(0.06968883,0,0,0.06968883,-126.91161,172.16582)" />
+    <clipPath clipPathUnits="userSpaceOnUse" id="patternClipPath-4">
+      <rect y="0" x="0" height="128" width="128" id="clipPathRect-96" style="color:#000000;display:inline;overflow:visible;visibility:visible;opacity:1;fill:#ffff00;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:20;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:1.0989;stroke-opacity:1;marker:none;enable-background:accumulate" />
+    </clipPath>
+    </defs><g id="g47238" transform="translate(-113.11097,30.463367)">
+    <rect style="opacity:1;vector-effect:none;fill:#2d8e00;fill-opacity:1;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" id="rect10414" width="63.000004" height="88" x="454.49329" y="438.06396" rx="3" ry="3" />
+    <rect ry="3" rx="3" y="438.06396" x="454.49329" height="88" width="63.000004" id="rect10430" style="opacity:1;vector-effect:none;fill:url(#pattern23541-850);fill-opacity:1;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke fill markers" />
+  </g>
+  </svg>
