@@ -86,7 +86,7 @@ export function validateManifest(raw: unknown, files: ReadonlySet<string>): { ma
 }
 
 /** Packs shipped with the app, served from /decks/<id>/. */
-export const BUILT_IN_DECKS = ['classic', 'modern'] as const;
+export const BUILT_IN_DECKS = ['vector', 'classic', 'modern'] as const;
 
 export async function loadBuiltIn(id: string): Promise<DeckPack> {
   const base = `${import.meta.env.BASE_URL}decks/${id}/`;

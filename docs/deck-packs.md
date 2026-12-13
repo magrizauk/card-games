@@ -35,7 +35,7 @@ Import the folder, or a `.zip` of it, from **Card decks → Import**. Importing 
 | Field | Required | Notes |
 |---|---|---|
 | `format` | yes | Always `1` for now. |
-| `id` | yes | Lower-case letters, digits and dashes. `classic` and `modern` are taken. |
+| `id` | yes | Lower-case letters, digits and dashes. `vector`, `classic` and `modern` are taken. |
 | `name` | yes | Shown in the app. |
 | `width`, `height` | yes | The card's natural size. Only the ratio matters; every card in the pack should match it. |
 | `faces` | one of `faces`/`backs` | A path template where `{code}` becomes the card code, or a map from code to path. |

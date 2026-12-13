@@ -4,8 +4,10 @@ import { deleteUserPack, importFolder, importZip, type ImportResult, loadUserPac
 import type { CardFace } from './types';
 
 export type DeckChoice = { faces: string; backDeck: string; back: string };
-const DEFAULT_CHOICE: DeckChoice = { faces: 'classic', backDeck: 'modern', back: 'ocean' };
+const DEFAULT_CHOICE: DeckChoice = { faces: 'vector', backDeck: 'modern', back: 'ocean' };
 const KEY = 'card-games.deck';
+/** Bumped when the default fronts change, so a saved choice of the old default moves to the new one once. */
+const DEFAULTS_VERSION = 2;
 
 type DeckApi = {
   ready: boolean;
@@ -25,7 +27,11 @@ const Ctx = createContext<DeckApi | null>(null);
 
 function readChoice(): DeckChoice {
   try {
-    return { ...DEFAULT_CHOICE, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<DeckChoice>) };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<DeckChoice> & { v?: number };
+    // Version 2 made Vector Cards the default fronts; move anyone still on the old default (Classic).
+    if ((saved.v ?? 1) < 2 && saved.faces === 'classic') saved.faces = DEFAULT_CHOICE.faces;
+    delete saved.v;
+    return { ...DEFAULT_CHOICE, ...saved };
   } catch {
     return DEFAULT_CHOICE;
   }
@@ -55,7 +61,7 @@ export function DeckProvider({ children }: { children: ReactNode }) {
   const setChoice = useCallback((c: Partial<DeckChoice>) => {
     setChoiceState((prev) => {
       const next = { ...prev, ...c };
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, v: DEFAULTS_VERSION }));
       return next;
     });
   }, []);

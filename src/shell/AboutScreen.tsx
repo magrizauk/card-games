@@ -33,6 +33,19 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
 
 const CREDITS: { what: string; who: ReactNode; licence: string; file: string }[] = [
   {
+    what: 'Card faces (Vector Cards)',
+    who: (
+      <>
+        <Link href="https://totalnonsense.com/open-source-vector-playing-cards/">Vector Playing Cards 3.2</Link>, Copyright 2011, 2021
+        – Chris Aguilar – conjurenation@gmail.com. Licensed under: LGPL 3.0 –{' '}
+        <Link href="https://www.gnu.org/licenses/lgpl-3.0.html">https://www.gnu.org/licenses/lgpl-3.0.html</Link>. Jester Joker by John
+        Merrill, coloured by Chris Aguilar.
+      </>
+    ),
+    licence: 'GNU LGPL 3.0',
+    file: 'LICENSES/Vector-Playing-Cards-LGPL-3.0.txt',
+  },
+  {
     what: 'Classic card faces',
     who: <><Link href="https://github.com/htdebeer/SVG-cards">SVG-cards</Link> by David Bellot and Huub de Beer</>,
     licence: 'GNU LGPL 2.1',
