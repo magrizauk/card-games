@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "test": "vitest run",
     "release": "node scripts/release.mjs",
-    "installer-art": "node scripts/installer-art.mjs"
+    "installer-art": "node scripts/installer-art.mjs",
+    "icons": "node scripts/app-icons.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

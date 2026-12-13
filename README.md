@@ -55,7 +55,7 @@ To publish on GitHub, commit the bump and push a tag (`git tag v0.1.1 && git pus
 Release workflow builds the installer and attaches it to a draft release for you to publish.
 
 The installer is not code-signed yet, so Windows SmartScreen shows "Windows protected your PC" the first
-time; choose More info > Run anyway. The installer's pictures are drawn by `npm run installer-art`.
+time; choose More info > Run anyway. The installer's pictures are drawn by `npm run installer-art`, and `npm run icons` redraws the app icons from `public/app-icon.svg`.
 
 ## Layout
 
