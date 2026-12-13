@@ -1,11 +1,12 @@
-"""Split the Vector Playing Cards 3.2 colour sheet (LGPL-3.0) into one SVG per card.
+"""Split a Vector Playing Cards 3.2 face sheet (LGPL-3.0) into one SVG per card.
 
-Source: "FACES (BORDERED)/SHINY HAPPY FACES - BORDERED/SHINY HAPPY PEOPLE--COLOR_52_FACES.svg"
+Sources: "FACES (BORDERED)/SHINY HAPPY FACES - BORDERED/SHINY HAPPY PEOPLE--<COLOR|BLACK-WHITE|GRAYSCALE|INVERTED|PLATINUM>_52_FACES.svg"
+(public/decks/vector, vector-bw, vector-grey, vector-inverted, vector-platinum)
 from https://totalnonsense.com/open-source-vector-playing-cards/ (Chris Aguilar).
 
 Usage:
   node scripts/vector_cards_boxes.cjs <sheet.svg> boxes.json   # measures every shape in Chromium
-  python3 -I scripts/split_vector_cards.py <sheet.svg> boxes.json public/decks/vector/faces
+  python3 -I scripts/split_vector_cards.py <sheet.svg> boxes.json public/decks/<id>/faces
 
 The sheet is a grid: rows Clubs, Hearts, Spades, Diamonds; columns A to K; jokers below.
 Each card keeps only the shapes whose centre lies on it, with Inkscape-only attributes removed.
@@ -49,8 +50,15 @@ def cell(x,y,name,pad=1.5):
     s=ET.tostring(r,encoding='unicode')
     s=re.sub(r'\s+\n','\n',s)
     open(f'{out}/{name}.svg','w').write(s)
+# The 52 card outlines give the grid; the jokers sit in a row below it.
+cards=[(x,y) for t,x,y,w,h in items if t=='rect' and 230<w<245 and 325<h<340]
+xs=sorted({round(x,1) for x,y in cards}); ys=sorted({round(y,1) for x,y in cards})
+assert len(xs)==13 and len(ys)==4, (xs,ys)
 ROWS='CHSD'; RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K']
 for j,s in enumerate(ROWS):
     for i,rk in enumerate(RANKS):
-        cell(288.1*i, 948.1+357.57*j, rk+s)
-cell(288.1,2454.0,'joker-black'); cell(576.2,2454.0,'joker-red')
+        cell(xs[i], ys[j], rk+s)
+jokers=sorted({(round(x,1),round(y,1)) for t,x,y,w,h in items if t!='rect' and y>ys[-1]+CH and 230<w<245 and 325<h<340})
+# The last two jokers are the jester pair: the plainer one first, the coloured one second.
+(bx,by),(rx,ry)=jokers[-2],jokers[-1]
+cell(bx,by,'joker-black'); cell(rx,ry,'joker-red')

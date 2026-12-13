@@ -7,7 +7,7 @@
 .help { font-size: 13px; color: var(--muted); margin-top: 2px; max-width: 46ch; }
 .control { flex-shrink: 0; }
 
-.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--control); }
+.segmented { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--control); }
 .segmented button {
   font: inherit; font-size: 14px; color: var(--text); background: transparent;
   border: 0; border-radius: 6px; padding: 5px 14px; cursor: pointer;

@@ -39,14 +39,12 @@ npm run tauri build  # Windows installer (MSI and NSIS)
 - `src/games/hearts/` Hearts table, rules engine and computer players in `logic/`
 - `src/games/solitaire/` table layout, drag and drop, and the rules engine in `logic/`
 - `public/decks/` built-in deck packs
-- `scripts/split_svg_cards.py` rebuilds the classic fronts from the svg-cards package
-- `scripts/split_vector_cards.py` rebuilds the Vector Cards fronts from the Vector Playing Cards 3.2 colour sheet
+- `scripts/split_vector_cards.py` rebuilds the card fronts from the Vector Playing Cards 3.2 face sheets
 
 ## Licences
 
 The app is GPL-3.0-or-later (see `LICENSE`). It includes:
 
 - Solitaire rules engine adapted from [ZoliQua/Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game), MIT (`LICENSES/Solitaire-Game-MIT.txt`).
-- Default card fronts (Vector Cards): Vector Playing Cards 3.2, "Shiny Happy People" colour faces – https://totalnonsense.com/open-source-vector-playing-cards/ – Copyright 2011, 2021 – Chris Aguilar – conjurenation@gmail.com. Licensed under: LGPL 3.0 – https://www.gnu.org/licenses/lgpl-3.0.html (`LICENSES/Vector-Playing-Cards-LGPL-3.0.txt`). Jester Joker by John Merrill, coloured by Chris Aguilar. Split into one file per card by `scripts/split_vector_cards.py`.
-- Classic card fronts from [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot and Huub de Beer, LGPL-2.1 (`LICENSES/SVG-cards-LGPL-2.1.txt`).
+- Card fronts (Colour, Black and white, Greyscale, Inverted, Platinum): Vector Playing Cards 3.2, "Shiny Happy People" faces – https://totalnonsense.com/open-source-vector-playing-cards/ – Copyright 2011, 2021 – Chris Aguilar – conjurenation@gmail.com. Licensed under: LGPL 3.0 – https://www.gnu.org/licenses/lgpl-3.0.html (`LICENSES/Vector-Playing-Cards-LGPL-3.0.txt`). Jester Joker by John Merrill, coloured by Chris Aguilar. Split into one file per card by `scripts/split_vector_cards.py`.
 - Card sounds from [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney, CC0 (`public/sounds/LICENSE-Kenney-Casino-Audio.txt`). Trimmed for snappier timing; which recording plays for what is set in `public/sounds/sounds.json`.

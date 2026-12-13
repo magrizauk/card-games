@@ -15,8 +15,7 @@
     "@tauri-apps/plugin-opener": "^2",
     "fflate": "^0.8.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "svg-cards": "^4.0.2"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

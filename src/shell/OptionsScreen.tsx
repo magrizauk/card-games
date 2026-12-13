@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { hasFaces } from '../cards/deckPack';
+import { useDeck } from '../cards/DeckContext';
 import { type Settings, useSettings } from '../settings/Settings';
 import { TopBar } from './TopBar';
 import screen from './Screen.module.css';
@@ -44,6 +46,9 @@ const TABLES: { value: Settings['table']; label: string; color: string }[] = [
 
 export function OptionsScreen({ onExit }: { onExit(): void }) {
   const { settings, update, reset } = useSettings();
+  const deck = useDeck();
+  const facePacks = deck.packs.filter((p) => hasFaces(p.manifest));
+  const currentFaces = facePacks.some((p) => p.manifest.id === deck.choice.faces) ? deck.choice.faces : facePacks[0]?.manifest.id;
   return (
     <div className={screen.screen}>
       <TopBar title="Options" onBack={onExit}>
@@ -77,6 +82,21 @@ export function OptionsScreen({ onExit }: { onExit(): void }) {
 
         <section className={styles.card}>
           <h2>Appearance</h2>
+          <Row title="Card fronts" help="Vector Playing Cards by Chris Aguilar. Backs, and decks you import, are in Card decks.">
+            <div className={styles.segmented} role="radiogroup">
+              {facePacks.map((p) => (
+                <button
+                  key={p.manifest.id}
+                  role="radio"
+                  aria-checked={currentFaces === p.manifest.id}
+                  className={currentFaces === p.manifest.id ? styles.on : ''}
+                  onClick={() => deck.setChoice({ faces: p.manifest.id })}
+                >
+                  {p.manifest.name}
+                </button>
+              ))}
+            </div>
+          </Row>
           <Row title="Theme" help="System follows your Windows light or dark mode.">
             <Choice k="theme" options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
           </Row>
