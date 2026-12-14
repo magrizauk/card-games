@@ -47,11 +47,9 @@ runs the tests, builds the installer and copies it to `release/Grand-Deck-<versi
 The installer installs for the current user without needing admin rights, adds Start menu and optional
 desktop shortcuts, and installs WebView2 if it is missing. Running a newer installer over an older version
 upgrades in place and keeps settings, statistics, saved games and imported decks (they live in
-`%LOCALAPPDATA%\com.cardgames.app`, which the upgrade does not touch). Don't change `identifier` in
+`%LOCALAPPDATA%\com.granddeck.app`, which the upgrade does not touch). Don't change `identifier` in
 `src-tauri/tauri.conf.json`, or installed copies would lose that data. Uninstalling also keeps it unless
 "Delete the application data" is ticked. Older installers refuse to replace a newer version.
-The app used to be called Card Games: the installer quietly removes an old Card Games install and its
-shortcuts first (see `src-tauri/installer/hooks.nsh`), keeping its data, since both names share the identifier.
 
 To publish on GitHub, commit the bump and push a tag (`git tag v0.1.1 && git push --follow-tags`): the
 Release workflow builds the installer and attaches it to a draft release for you to publish.
