@@ -8,7 +8,7 @@
 // copies it to release/Grand-Deck-<version>-setup.exe.
 // Installing a newer version over an older one upgrades in place and keeps
 // settings, statistics and saved games.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
@@ -55,7 +55,10 @@ execSync('npm test', { cwd: root, stdio: 'inherit' });
 execSync('npx tauri build', { cwd: root, stdio: 'inherit' });
 
 const nsis = file('src-tauri/target/release/bundle/nsis');
-const exe = readdirSync(nsis).find((f) => f.endsWith('-setup.exe') && f.includes(`_${next}_`));
+// Newest first: the folder keeps older builds (and ones made under an earlier app name) with the same version.
+const exe = readdirSync(nsis)
+  .filter((f) => f.endsWith('-setup.exe') && f.includes(`_${next}_`))
+  .sort((a, b) => statSync(join(nsis, b)).mtimeMs - statSync(join(nsis, a)).mtimeMs)[0];
 if (!exe) {
   console.error(`No installer for ${next} found in ${nsis}`);
   process.exit(1);
