@@ -46,6 +46,42 @@ export function DecksScreen({ onExit }: { onExit(): void }) {
           </div>
         )}
 
+        <details className={styles.help} open={!deck.packs.some((p) => !p.builtIn)}>
+          <summary>How do I make my own deck?</summary>
+          <p>
+            You can use your own pictures for the card fronts, the backs, or both. Each card is its own picture, saved as an{' '}
+            <strong>SVG</strong> file (a drawing that stays sharp at any size; Inkscape, Illustrator and Affinity Designer can all save one).
+          </p>
+          <ol>
+            <li>
+              <strong>Put the pictures in one folder.</strong> The folder's name becomes the deck's name.
+            </li>
+            <li>
+              <strong>Name each front after its card:</strong> the rank, then the first letter of the suit.
+              <table className={styles.codes}>
+                <tbody>
+                  <tr><th>Rank</th><td>A 2 3 4 5 6 7 8 9 10 J Q K</td></tr>
+                  <tr><th>Suit</th><td>S spades · H hearts · D diamonds · C clubs</td></tr>
+                  <tr><th>Examples</th><td><code>AS.svg</code> ace of spades · <code>10H.svg</code> ten of hearts · <code>QD.svg</code> queen of diamonds</td></tr>
+                </tbody>
+              </table>
+              A full set of fronts is all 52 cards.
+            </li>
+            <li>
+              <strong>Start each back's name with "back":</strong> <code>back.svg</code>, or <code>back-blue.svg</code> and <code>back-red.svg</code> for
+              several. The rest of the name is shown under the back.
+            </li>
+            <li>
+              <strong>Click Import folder</strong> at the top and pick the folder. You can also zip the folder and use Import .zip, which is handy
+              for sharing a deck.
+            </li>
+          </ol>
+          <p>
+            Draw every card the same size, right to the edges: the app rounds the corners and adds the shadow. Importing a folder with the same name
+            again replaces the old deck. If something is wrong, the app tells you which files to fix.
+          </p>
+        </details>
+
         <h2>Card fronts</h2>
         <div className={styles.list}>
           {facePacks.map((p) => (
@@ -75,9 +111,6 @@ export function DecksScreen({ onExit }: { onExit(): void }) {
           )}
         </div>
 
-        <p className={styles.help}>
-          Make your own deck: a folder or .zip with a <code>deck.json</code> and SVG files for the 52 fronts, one or more backs, or both. See <code>docs/deck-packs.md</code> in the project for the format.
-        </p>
       </div>
     </div>
   );

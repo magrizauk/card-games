@@ -3,7 +3,21 @@
 A deck pack adds card fronts, card backs, or both. Fronts and backs are chosen separately in
 **Card decks**, so a pack of backs works with any set of fronts.
 
-## Layout
+## The easy way: just name the files
+
+You don't need a `deck.json`. Put your SVG files in one folder and name them like this:
+
+- **Fronts:** rank then suit, e.g. `AS.svg` (ace of spades), `10H.svg`, `QD.svg`, `KC.svg`. Ranks are
+  `A 2 3 4 5 6 7 8 9 10 J Q K` (`T` also works for ten); suits are `S H D C`. Case doesn't matter. All 52 are needed.
+- **Backs:** any name that starts with `back`, e.g. `back.svg`, `back-blue.svg`, `back_red.svg`, or any SVG in a
+  folder called `backs`. The rest of the name (`Blue`, `Red`) is shown under the back.
+
+Then use **Card decks → Import folder** (or zip the folder and use **Import .zip**). The folder's name
+becomes the deck's name, and the card size is read from the first SVG's `viewBox`. Other files are ignored.
+
+Add a `deck.json` (below) when you want to give an author, licence or source, or use other file names.
+
+## Layout with deck.json
 
 ```
 my-deck/

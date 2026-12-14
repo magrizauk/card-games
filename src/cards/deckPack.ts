@@ -1,7 +1,8 @@
 import { ALL_RANKS, ALL_SUITS, type CardFace, faceCode } from './types';
 
 /**
- * A deck pack is a folder (or .zip) with a `deck.json` manifest and SVG files.
+ * A deck pack is a folder (or .zip) of SVG files, with an optional `deck.json` manifest.
+ * Without one, the manifest is worked out from the file names (see inferManifest).
  * A pack may provide faces, backs or both, so fronts and backs can be mixed freely.
  * See docs/deck-packs.md for the format.
  */
@@ -83,6 +84,97 @@ export function validateManifest(raw: unknown, files: ReadonlySet<string>): { ma
       });
   }
   return problems.length ? { problems } : { manifest: raw as DeckManifest, problems };
+}
+
+const SUIT_WORDS: Record<string, string> = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' };
+const RANK_WORDS: Record<string, string> = { A: 'ace', J: 'jack', Q: 'queen', K: 'king' };
+
+/** "7H" → "7 of hearts", "QS" → "queen of spades". */
+export const cardName = (code: string): string => {
+  const r = code.slice(0, -1);
+  return `${RANK_WORDS[r] ?? r} of ${SUIT_WORDS[code.slice(-1)]}`;
+};
+
+/** The card code a file name stands for, e.g. "as" → "AS", "TH" → "10H"; undefined if it is not a card name. */
+export function cardCodeFromFileName(base: string): string | undefined {
+  const m = /^(a|[2-9]|10|t|j|q|k)\s*([shdc])$/i.exec(base.trim());
+  if (!m) return undefined;
+  const r = m[1].toUpperCase();
+  return (r === 'T' ? '10' : r) + m[2].toUpperCase();
+}
+
+/** Turns a folder or file name into a deck id: lower-case letters, digits and dashes. */
+export const slugify = (name: string): string =>
+  name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+
+const titleCase = (s: string): string => s.replace(/[-_]+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * Builds a manifest for a pack without a deck.json, from its file names alone:
+ * fronts are named after their card (AS.svg, 10H.svg …) and backs start with "back" (back.svg, back-blue.svg)
+ * or sit in a folder called "backs". `paths` are every file in the pack, SVG or not.
+ */
+export function inferManifest(
+  paths: readonly string[],
+  name: string,
+  size: { width: number; height: number },
+): { manifest?: DeckManifest; problems: string[] } {
+  const svgs = paths.filter((p) => p.toLowerCase().endsWith('.svg') && isSafePath(p));
+  const baseOf = (p: string) => p.slice(p.lastIndexOf('/') + 1).replace(/\.svg$/i, '');
+  const faces: Record<string, string> = {};
+  const backs: { id: string; name: string; file: string }[] = [];
+  const problems: string[] = [];
+  for (const p of [...svgs].sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }))) {
+    const base = baseOf(p);
+    const code = cardCodeFromFileName(base);
+    if (code) {
+      if (faces[code]) problems.push(`There are two pictures for the ${cardName(code)}: "${faces[code]}" and "${p}". Keep one.`);
+      else faces[code] = p;
+      continue;
+    }
+    const inBacksFolder = /(^|\/)backs?\/[^/]+$/i.test(p);
+    if (/^backs?(\b|[-_\s\d]|$)/i.test(base) || inBacksFolder) {
+      const label = titleCase(inBacksFolder && !/^backs?/i.test(base) ? base : base.replace(/^backs?[-_\s]*/i, '')) || 'Back';
+      let id = slugify(label) || 'back';
+      for (let n = 2; backs.some((b) => b.id === id); n++) id = `${slugify(label) || 'back'}-${n}`;
+      backs.push({ id, name: label === 'Back' && backs.length ? `Back ${backs.length + 1}` : label, file: p });
+    }
+  }
+  const found = Object.keys(faces).length;
+  if (found > 0 && found < 52) {
+    const missing = FACE_CODES.filter((c) => !faces[c]);
+    const shown = missing.slice(0, 12).map((c) => `${c}.svg`).join(', ');
+    problems.push(
+      `Found ${found} of the 52 fronts. Missing: ${shown}${missing.length > 12 ? ` and ${missing.length - 12} more` : ''}.`,
+    );
+  }
+  if (found === 0 && backs.length === 0) {
+    const pictures = paths.filter((p) => /\.(png|jpe?g|gif|bmp|webp)$/i.test(p));
+    if (svgs.length === 0 && pictures.length > 0) {
+      problems.push(`The pictures are not SVG files (found "${baseOf(pictures[0]).slice(0, 40)}" and others). Save each card as .svg: most drawing programs offer it under Save as or Export.`);
+    } else if (svgs.length === 0) {
+      problems.push('There are no .svg pictures here. Each card must be its own .svg file.');
+    } else {
+      problems.push(
+        `None of the ${svgs.length} .svg files has a name the app understands (for example "${baseOf(svgs[0])}.svg"). Name the fronts after their card, like AS.svg or 10H.svg, and the backs back.svg, back-blue.svg and so on.`,
+      );
+    }
+  }
+  if (problems.length) return { problems };
+  const manifest: DeckManifest = { format: 1, id: slugify(name) || 'my-deck', name: name.trim() || 'My deck', ...size };
+  if (found) manifest.faces = faces;
+  if (backs.length) manifest.backs = backs;
+  return validateManifest(manifest, new Set(svgs));
+}
+
+/** Reads a card's natural size from its SVG (viewBox, else width and height); a playing-card ratio if neither is there. */
+export function svgSize(svg: string): { width: number; height: number } {
+  const tag = /<svg\b[^>]*>/i.exec(svg)?.[0] ?? '';
+  const vb = /viewBox\s*=\s*["']\s*([-\d.e]+)[\s,]+([-\d.e]+)[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i.exec(tag);
+  if (vb && +vb[3] > 0 && +vb[4] > 0) return { width: +vb[3], height: +vb[4] };
+  const w = parseFloat(/\swidth\s*=\s*["']([\d.]+)/i.exec(tag)?.[1] ?? '');
+  const h = parseFloat(/\sheight\s*=\s*["']([\d.]+)/i.exec(tag)?.[1] ?? '');
+  return w > 0 && h > 0 ? { width: w, height: h } : { width: 63, height: 88 };
 }
 
 /** Packs shipped with the app, served from /decks/<id>/. */
