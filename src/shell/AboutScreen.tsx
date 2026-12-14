@@ -73,7 +73,7 @@ export function AboutScreen({ onExit }: { onExit(): void }) {
         <section className={`${opt.card} ${styles.hero}`}>
           <img className={styles.icon} src="/app-icon.svg" alt="" />
           <div>
-            <h2 className={styles.name}>Card Games</h2>
+            <h2 className={styles.name}>Grand Deck</h2>
             <p className={styles.version}>Version {pkg.version}</p>
             <p className={styles.blurb}>FreeCell, Spider, Solitaire, Hearts and Nomination Whist.</p>
           </div>
@@ -82,7 +82,7 @@ export function AboutScreen({ onExit }: { onExit(): void }) {
         <section className={opt.card}>
           <h2>Licence</h2>
           <p className={styles.text}>
-            Card Games is free software: you can share it and change it under the terms of the{' '}
+            Grand Deck is free software: you can share it and change it under the terms of the{' '}
             <Link href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License</Link>, version 3 or later. It comes with no
             warranty. The source code is on <Link href={REPO}>GitHub</Link>.
           </p>

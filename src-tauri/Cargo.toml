@@ -2,7 +2,7 @@
 name = "card-games"
 version = "0.1.0"
 description = "Spider, FreeCell, Solitaire, Hearts and Whist"
-authors = ["Card Games contributors"]
+authors = ["Grand Deck contributors"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

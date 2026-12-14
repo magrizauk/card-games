@@ -7,7 +7,7 @@ export function Launcher({ onOpen, onDecks, onOptions, onStats, onAbout }: { onO
   return (
     <div className={styles.home}>
       <header className={styles.header}>
-        <h1>Card Games</h1>
+        <h1>Grand Deck</h1>
         <div className={styles.buttons}>
           <button className={styles.decks} onClick={onDecks}>
             <img src={deck.backSrc} alt="" /> Card decks

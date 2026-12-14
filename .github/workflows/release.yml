@@ -29,7 +29,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: Card Games __VERSION__
+          releaseName: Grand Deck __VERSION__
           releaseBody: Download and run the setup file below. Installing over an earlier version keeps your settings, statistics and saved games.
           releaseDraft: true
           args: --bundles nsis

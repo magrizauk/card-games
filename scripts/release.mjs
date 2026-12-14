@@ -5,7 +5,7 @@
 //   npm run release -- 1.0.0   an exact version
 // Bumps the version in package.json, package-lock.json and src-tauri/Cargo.toml
 // (tauri.conf.json reads it from package.json), builds the NSIS installer and
-// copies it to release/Card-Games-<version>-setup.exe.
+// copies it to release/Grand-Deck-<version>-setup.exe.
 // Installing a newer version over an older one upgrades in place and keeps
 // settings, statistics and saved games.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
@@ -61,7 +61,7 @@ if (!exe) {
   process.exit(1);
 }
 mkdirSync(file('release'), { recursive: true });
-const dest = file(`release/Card-Games-${next}-setup.exe`);
+const dest = file(`release/Grand-Deck-${next}-setup.exe`);
 copyFileSync(join(nsis, exe), dest);
 console.log(`\nInstaller: ${dest}`);
 if (arg) console.log(`Commit the version bump: git commit -am "Release ${next}" && git tag v${next} && git push --follow-tags`);

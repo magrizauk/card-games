@@ -27,7 +27,7 @@ const card = (code, x, y, rot, w) =>
 const sidebar = `<div style="position:relative;width:164px;height:314px;overflow:hidden;${font}
   background:linear-gradient(180deg,#2f6fdb 0%,#1d4fb0 45%,#132f6e 100%)">
   <img src="${icon}" style="position:absolute;left:46px;top:26px;width:72px;height:72px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))">
-  <div style="position:absolute;top:106px;width:100%;text-align:center;color:#fff;font-size:21px;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.4)">Card Games</div>
+  <div style="position:absolute;top:106px;width:100%;text-align:center;color:#fff;font-size:21px;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.4)">Grand Deck</div>
   <div style="position:absolute;top:136px;width:100%;text-align:center;color:#dfe8f7;font-size:10.5px;line-height:15px">Spider · FreeCell · Solitaire<br>Hearts · Whist</div>
   ${card('QH', 30, 200, -16, 58)}
   ${card('KS', 53, 192, 0, 58)}

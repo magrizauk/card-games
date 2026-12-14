@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Card Games",
+  "productName": "Grand Deck",
   "version": "../package.json",
   "identifier": "com.cardgames.app",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Card Games",
+        "title": "Grand Deck",
         "width": 1280,
         "height": 820,
         "minWidth": 800,
@@ -39,8 +39,8 @@
     "license": "GPL-3.0-or-later",
     "category": "CardGame",
     "shortDescription": "Spider, FreeCell, Solitaire, Hearts and Whist",
-    "publisher": "Card Games contributors",
-    "copyright": "Copyright © 2026 Card Games contributors. GPL-3.0-or-later.",
+    "publisher": "Grand Deck contributors",
+    "copyright": "Copyright © 2026 Grand Deck contributors. GPL-3.0-or-later.",
     "homepage": "https://github.com/magrizauk/card-games",
     "licenseFile": "../LICENSE",
     "longDescription": "Spider, FreeCell, Solitaire, Hearts and Nomination Whist: the gameplay of the Windows 95/98 classics with a modern look.",
@@ -55,6 +55,7 @@
         "installerIcon": "icons/icon.ico",
         "headerImage": "installer/header.bmp",
         "sidebarImage": "installer/sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh",
         "languages": [
           "English"
         ],
