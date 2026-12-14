@@ -17,6 +17,16 @@ export function withIds<S extends SolitaireState>(state: S): S {
   return { ...s, cells: s.cells.map((c) => (c ? { ...c, id: n++ } : null)) };
 }
 
+/**
+ * Stacking order. The top row counts up from 0; each column has its own fixed band, so a card's
+ * order in its column does not shift when cards leave other piles; foundation cards sit above
+ * everything. Piles never overlap at rest, but a card flying home then passes over the columns
+ * instead of slipping behind them. (A table never holds more than 104 cards.)
+ */
+const TABLEAU_Z = 200;
+const COLUMN_Z = 110;
+const FOUNDATION_Z = 2000;
+
 const keyOf = (c: TableCard, fallback: string) => (c.id !== undefined ? `c${c.id}` : fallback);
 
 /**
@@ -46,7 +56,10 @@ export function layout(state: SolitaireState, W: number, H: number, ratio: numbe
   const cards: Placed[] = [];
   let z = 0;
   const put = (card: TableCard, loc: Loc, index: number, x: number, y: number) =>
-    cards.push({ card, key: keyOf(card, `${loc.pile}${loc.index}-${index}`), loc, index, x, y, z: z++ });
+    cards.push({
+      card, key: keyOf(card, `${loc.pile}${loc.index}-${index}`), loc, index, x, y,
+      z: loc.pile === 'tableau' ? TABLEAU_Z + loc.index * COLUMN_Z + index : z++ + (loc.pile === 'foundation' ? FOUNDATION_Z : 0),
+    });
 
   // ── Top row ──
   if (state.variant === 'freecell') {

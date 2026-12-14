@@ -382,8 +382,9 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
               ...(anim.flip.has(p.key) && anim.moved.has(p.key)
                 ? {
                     // Even pace for both, so the card turns over across the whole trip, not after landing.
-                    transitionDuration: `${MOVE_MS * FLIP_TRAVEL}ms`,
-                    transitionTimingFunction: 'ease-in-out',
+                    // Listed per property (as in the stylesheet) so z-index still changes at once.
+                    transitionDuration: `${MOVE_MS * FLIP_TRAVEL}ms, ${MOVE_MS * FLIP_TRAVEL}ms, 160ms, 180ms, 200ms, 0s`,
+                    transitionTimingFunction: 'ease-in-out, ease-in-out, ease, ease, ease, linear',
                     animationDuration: `${MOVE_MS * FLIP_TRAVEL}ms`,
                     animationTimingFunction: 'linear',
                   }
