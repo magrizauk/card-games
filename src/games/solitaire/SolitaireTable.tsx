@@ -119,6 +119,16 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
     prevL.current = L;
   }, [L]);
 
+  // Once a card has turned over, drop its flip animation. Left on, it would hold the card's
+  // `animation` until the next move and hide a hint glow on that card.
+  const [flipsDone, setFlipsDone] = useState<typeof anim | null>(null);
+  useEffect(() => {
+    if (!anim.flip.size) return;
+    const t = window.setTimeout(() => setFlipsDone(anim), anim.total + 100);
+    return () => window.clearTimeout(t);
+  }, [anim]);
+  const flipping = (p: Placed) => flipsDone !== anim && anim.flip.has(p.key);
+
   // A click while cards are still moving skips straight to the end.
   const animUntil = useRef(0);
   const [instant, setInstant] = useState(false);
@@ -363,7 +373,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
       ))}
       {renderOrder.map((p) => {
         const dragging = inDrag(p);
-        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', isHintTarget(p) ? styles.hintTarget : '', inSelected(p) ? styles.selected : '', anim.flip.has(p.key) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
+        const cls = [styles.card, dragging ? styles.dragging : '', inHint(p) ? styles.hint : '', isHintTarget(p) ? styles.hintTarget : '', inSelected(p) ? styles.selected : '', flipping(p) ? styles.flip : '', peekState(p) === 'peek' ? styles.peek : '', peekState(p) === 'cover' ? styles.cover : '', shake === `${p.loc.pile}${p.loc.index}` || (shake === 'stock' && isStock(p.loc)) ? styles.shake : '']
           .filter(Boolean)
           .join(' ');
         return (
@@ -378,8 +388,8 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
               left: p.x,
               transitionDelay: anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
               // A card turning over while it travels (a draw or a deal) flips for the length of the trip.
-              animationDelay: anim.flip.has(p.key) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
-              ...(anim.flip.has(p.key) && anim.moved.has(p.key)
+              animationDelay: flipping(p) && anim.delay.has(p.key) ? `${anim.delay.get(p.key)}ms` : undefined,
+              ...(flipping(p) && anim.moved.has(p.key)
                 ? {
                     // Even pace for both, so the card turns over across the whole trip, not after landing.
                     // Listed per property (as in the stylesheet) so z-index still changes at once.
@@ -401,7 +411,7 @@ export function SolitaireTable({ game, onPlay, hint, onAnimating }: Props) {
             aria-label={p.card.up ? cardName(p.card) : 'Face-down card'}
           >
             <img src={p.card.up ? deck.faceSrc(p.card) : deck.backSrc} alt="" draggable={false} />
-            {anim.flip.has(p.key) && <img className={styles.backside} style={{ animationDelay: 'inherit', animationDuration: 'inherit' }} src={deck.backSrc} alt="" draggable={false} />}
+            {flipping(p) && <img className={styles.backside} style={{ animationDelay: 'inherit', animationDuration: 'inherit' }} src={deck.backSrc} alt="" draggable={false} />}
           </div>
         );
       })}
