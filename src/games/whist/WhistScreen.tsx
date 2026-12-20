@@ -36,7 +36,11 @@ function loadGame(): WhistState | null {
 function loadOptions(): WhistOptions {
   try {
     const raw = JSON.parse(localStorage.getItem(OPTIONS) ?? 'null') as Partial<WhistOptions> | null;
-    if (raw?.variant) return { ...DEFAULT_OPTIONS[raw.variant], ...raw };
+    if (raw?.variant) {
+      // Options saved before the misère rebalance: move off the old over-generous default.
+      if (!raw.misere || (raw.misere as string) === 'flat' || ((raw.misere as string) === 'perCard' && !(raw as { v?: number }).v)) raw.misere = 'rising';
+      return { ...DEFAULT_OPTIONS[raw.variant], ...raw };
+    }
   } catch {
     /* defaults */
   }
@@ -183,7 +187,7 @@ export function WhistScreen({ onExit }: { onExit(): void }) {
 
   const startGame = (o: WhistOptions) => {
     if (s && s.phase !== 'gameOver' && (s.history.length > 0 || s.trickNo > 0)) recordWhistGame(false, null);
-    localStorage.setItem(OPTIONS, JSON.stringify(o));
+    localStorage.setItem(OPTIONS, JSON.stringify({ ...o, v: 2 }));
     setChoosing(false);
     setShowScores(false);
     setS(newGame(1 + Math.floor(Math.random() * 1e6), o));
@@ -461,8 +465,9 @@ function NewGameDialog({ initial, onStart, onCancel }: { initial: WhistOptions; 
           {num('penalty', [1, 2, 5, 10])}
           <label>Misère made</label>
           <select className={screen.select} value={o.misere} onChange={(e) => set('misere', e.target.value as WhistOptions['misere'])}>
-            <option value="perCard">{o.perTrick} × cards in the hand</option>
-            <option value="flat">Always {o.perTrick * 2}</option>
+            <option value="rising">{o.perTrick} up to 4 cards, {o.perTrick * 2} for 5 or more</option>
+            <option value="one">Always {o.perTrick}, like one trick</option>
+            <option value="perCard">{o.perTrick} × cards in the hand (generous)</option>
           </select>
           <label>Dealer can't make it add up</label>
           <select className={screen.select} value={o.hook ? 'y' : 'n'} onChange={(e) => set('hook', e.target.value === 'y')} disabled={o.bidding !== 'inTurn'}>

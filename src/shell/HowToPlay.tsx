@@ -152,12 +152,12 @@ const HELP: Record<HelpGame, { title: string; body: ReactNode }> = {
         <h3>Scoring (as set in New game)</h3>
         <ul>
           <li>Make your bid exactly: <b>5 points a trick</b> you bid.</li>
-          <li>Make a misère (bid nothing, take nothing): <b>5 points for each card</b> in the hand, so 5 with one card and 35 with seven.</li>
+          <li>Make a misère (bid nothing, take nothing): <b>5 points</b> in hands of up to 4 cards, <b>10</b> in bigger hands.</li>
           <li>Miss your bid: <b>lose 5 points</b> for every trick over or under, and score nothing for the tricks you took.</li>
         </ul>
         <h3>Tips</h3>
         <ul>
-          <li>With seven players, most people take no tricks in the small hands: misère is often the safe bid.</li>
+          <li>With seven players, most people take no tricks in the small hands: misère is often the safe bid, so it scores little. In the big hands a bid of one or two pays better.</li>
           <li>Once you have your tricks, play under the winning card to keep out of trouble.</li>
           <li>Watch the bids: if there are tricks to spare, someone will be stuck with them.</li>
         </ul>

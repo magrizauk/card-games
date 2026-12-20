@@ -23,9 +23,12 @@ describe('scoring', () => {
     expect(scoreBid(o, { cards: 5, kind: 'normal' }, 2, 4)).toBe(-10);
     expect(scoreBid(o, { cards: 5, kind: 'normal' }, 3, 1)).toBe(-10);
   });
-  it('misère is worth more with more cards', () => {
+  it('misère is worth a little more in big hands', () => {
     expect(scoreBid(o, { cards: 1, kind: 'normal' }, 0, 0)).toBe(5);
-    expect(scoreBid(o, { cards: 7, kind: 'normal' }, 0, 0)).toBe(35);
+    expect(scoreBid(o, { cards: 4, kind: 'normal' }, 0, 0)).toBe(5);
+    expect(scoreBid(o, { cards: 5, kind: 'normal' }, 0, 0)).toBe(10);
+    expect(scoreBid(o, { cards: 7, kind: 'normal' }, 0, 0)).toBe(10);
+    expect(scoreBid({ ...o, misere: 'perCard' }, { cards: 7, kind: 'normal' }, 0, 0)).toBe(35);
   });
 });
 

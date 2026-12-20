@@ -34,14 +34,19 @@ export type WhistOptions = {
   perTrick: number; // points for each trick of a bid you make (5)
   madeBonus: number; // extra points for making any bid (0)
   penalty: number; // points lost for each trick over or under (5)
-  /** perCard: a made misère scores perTrick × cards in the hand; flat: always 2 × perTrick. */
-  misere: 'perCard' | 'flat';
+  /**
+   * What a made misère scores. rising: perTrick for hands of 1–4 cards, twice that for 5–8 (the
+   * default: with seven players a zero bid is made about as often as a bid of one in the big hands,
+   * and far more often in the small ones); one: always perTrick; perCard: perTrick × cards in the
+   * hand (much too generous: it makes misère the best bid almost every time).
+   */
+  misere: 'rising' | 'one' | 'perCard';
   blindDouble: boolean; // blind bids score double
 };
 
 export const DEFAULT_OPTIONS: Record<Variant, WhistOptions> = {
-  knock: { variant: 'knock', players: 7, maxCards: 7, bidding: 'simultaneous', specials: true, hook: false, perTrick: 5, madeBonus: 0, penalty: 5, misere: 'perCard', blindDouble: false },
-  misere: { variant: 'misere', players: 7, maxCards: 7, bidding: 'inTurn', specials: false, hook: false, perTrick: 5, madeBonus: 0, penalty: 5, misere: 'perCard', blindDouble: false },
+  knock: { variant: 'knock', players: 7, maxCards: 7, bidding: 'simultaneous', specials: true, hook: false, perTrick: 5, madeBonus: 0, penalty: 5, misere: 'rising', blindDouble: false },
+  misere: { variant: 'misere', players: 7, maxCards: 7, bidding: 'inTurn', specials: false, hook: false, perTrick: 5, madeBonus: 0, penalty: 5, misere: 'rising', blindDouble: false },
 };
 
 export type RoundResult = { bids: number[]; won: number[]; points: number[] };
@@ -284,10 +289,16 @@ export function collectTrick(s: WhistState): WhistState {
   return { ...base, scores, history, phase: last ? 'gameOver' : 'roundOver' };
 }
 
+export function misereValue(o: WhistOptions, cards: number): number {
+  if (o.misere === 'perCard') return o.perTrick * cards;
+  if (o.misere === 'one') return o.perTrick;
+  return o.perTrick * Math.ceil(cards / 4);
+}
+
 export function scoreBid(o: WhistOptions, r: Round, bid: number, won: number): number {
   let p: number;
   if (bid !== won) p = -o.penalty * Math.abs(bid - won);
-  else if (bid === 0) p = (o.misere === 'perCard' ? o.perTrick * r.cards : o.perTrick * 2) + o.madeBonus;
+  else if (bid === 0) p = misereValue(o, r.cards) + o.madeBonus;
   else p = o.perTrick * bid + o.madeBonus;
   return r.kind === 'blind' && o.blindDouble ? p * 2 : p;
 }
